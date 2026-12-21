@@ -40,7 +40,7 @@
         <h1>mmWave Presence Sensor</h1>
       </header>
 
-      <p><img src="images/Presence/compact_01_front.jpg" alt="Compact mmWave presence sensor, front" /></p>
+      <p><img src="images/Presence/photo_front.jpg" alt="The printed compact mmWave presence sensor" /></p>
 
       <h2>Overview</h2>
 
@@ -49,6 +49,8 @@
       <p>This build pairs Seeed's <a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">24 GHz mmWave for XIAO</a> with the same <a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/" target="_blank" rel="noopener noreferrer">XIAO ESP32-C6</a> I use in my air quality monitors. The two boards stack directly on top of each other with pin headers and run ESPHome, so the sensor shows up in Home Assistant as a presence entity that reads Detected or Clear. I built two of them, one for my office and one that ended up as a gift. I also designed a tool-free, screwless 3D printed case for the stack in two sizes. The case went through five printed iterations before it was right.</p>
 
       <p>The original goal was a battery-powered sensor. That part did not survive contact with the datasheet, and it is a big part of this write-up.</p>
+
+      <p><i>Built with the help of AI.</i> I used an AI assistant (Anthropic's Claude) throughout this project: it researched the hardware, wrote the ESPHome configuration, modelled the case in OpenSCAD, made the renders, and helped write this page. I printed, assembled, and tested everything, and made the design calls after each print.</p>
 
       <ul class="actions">
         <li><a class="button" href="https://github.com/OriginalGoomba/esphome-mmwave-presence-case" target="_blank" rel="noopener noreferrer">Files on GitHub</a></li>
@@ -70,8 +72,11 @@
       <p>The same XIAO ESP32-C6 as my <a href="aqm-v3.html">Gen 3 air quality monitor</a>. The C6 has Wi-Fi 6, Bluetooth LE, and an 802.15.4 radio for Zigbee and Thread, plus a built-in LiPo charger and battery pads on the back. The charger and the Zigbee radio are what made a battery version look so promising on paper.</p>
 
       <h3>Headers</h3>
-      <p><img src="images/Presence/stack_01_side.jpg" alt="Side view of the stacked boards" /></p>
-      <p>The boards stack with two 1&times;7 rows: male headers soldered to the radar board and low-profile <b>6.6 mm</b> female sockets on the underside of the XIAO. The full stack measures 16.6 mm from the top of the USB-C port to the tips of the radar-side header pins. That number matters later, because the standard 8.5 mm sockets you find in most CAD libraries would make the stack almost 2 mm taller and the case would not close.</p>
+      <div class="photos">
+        <img src="images/Presence/photo_stack.jpg" alt="The assembled XIAO ESP32-C6 and radar board stack" />
+        <img src="images/Presence/stack_01_side.jpg" alt="Side view render of the stacked boards" />
+      </div>
+      <p>The boards stack with two 1&times;7 rows, using the headers that come in the box with both boards: male headers soldered to the radar board and the <b>6.6 mm</b> female sockets on the underside of the XIAO. The full stack measures 16.6 mm from the top of the USB-C port to the tips of the radar-side header pins. That number matters later, because the standard 8.5 mm sockets you find in most CAD libraries would make the stack almost 2 mm taller and the case would not close.</p>
 
       <h2>Programming</h2>
 
@@ -342,6 +347,11 @@ button:
 
       <p>I wanted this one to look like something you would buy rather than a hobby box: a rectangular slab with soft vertical corners, inspired by SONOFF's minimal smart-home sensors. The front is a single flat face, and only a hairline outline marks the radar window. The radar looks out through 0.8 mm of plastic, and nothing else sits in front of the antenna. The back is flat for double-sided foam tape, and USB-C comes out one end. Everything is modelled in OpenSCAD and checked against Seeed's real STEP models of both boards and KiCad's header models, so the fit is measured, not guessed. There are two sizes: a 28.3 &times; 36 &times; 22.1 mm compact case and an 86 mm battery case with a bay for a 102050 LiPo.</p>
 
+      <div class="photos">
+        <img src="images/Presence/photo_open.jpg" alt="Printed compact case open, with the board stack seated in the cradle" />
+        <img src="images/Presence/photo_back_usb.jpg" alt="Back of the printed compact case with the lid fitted and the USB-C opening" />
+      </div>
+
       <h3>Iterations</h3>
       <ol>
         <li><b>Two concepts.</b> A crisp "slab" with tight corners and a softer "floating taper" with an inset back. I picked the slab. The internals were still based on my guesses at the stack height.</li>
@@ -385,25 +395,19 @@ button:
               <td><a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">Seeed Studio 24 GHz mmWave for XIAO</a></td>
               <td>HLK-LD2410B presence radar on a XIAO-sized carrier</td>
               <td>1</td>
-              <td>$4.49</td>
+              <td>$4.90</td>
             </tr>
             <tr>
               <td><a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C6-p-5884.html" target="_blank" rel="noopener noreferrer">Seeed Studio XIAO ESP32-C6</a></td>
               <td>Microcontroller</td>
               <td>1</td>
-              <td>$5.00</td>
+              <td>$5.20</td>
             </tr>
             <tr>
-              <td><a href="https://www.seeedstudio.com/XIAO-Series-7-Pin-Male-Header-5-pcs-p-5460.html" target="_blank" rel="noopener noreferrer">1&times;7 2.54 mm male header</a></td>
-              <td>Soldered to the radar board</td>
-              <td>2</td>
-              <td>~$0.50</td>
-            </tr>
-            <tr>
-              <td>1&times;7 2.54 mm female socket, 6.6 mm tall</td>
-              <td>Soldered to the XIAO underside</td>
-              <td>2</td>
-              <td>~$0.50</td>
+              <td>1&times;7 2.54 mm headers (male and 6.6 mm female)</td>
+              <td>Included with the boards</td>
+              <td>2 sets</td>
+              <td>$0.00</td>
             </tr>
             <tr>
               <td>PLA or PETG</td>
@@ -421,7 +425,7 @@ button:
           <tfoot>
             <tr>
               <td colspan="3"></td>
-              <th>~$10.79 (without battery)</th>
+              <th>~$10.40 (without battery)</th>
             </tr>
           </tfoot>
         </table>
