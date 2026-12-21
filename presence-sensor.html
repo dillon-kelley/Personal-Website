@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="html" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mmWave Presence Sensor</title>
+  <meta name="description" content="A 24 GHz mmWave human presence sensor on a XIAO ESP32-C6 running ESPHome, with a screwless 3D printed case and a look at why the battery version did not work." />
+
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  
+  <link rel="shortcut icon" href="favicon.ico" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/extra.css" />
+  <script src="assets/js/theme.js"></script>
+</head>
+<body>
+  <main class="page-content" aria-label="Content">
+    <div class="w">
+
+      <header>
+        <ul class="horizontal-list">
+          <li>
+            <a href="index.html">home</a>
+            &nbsp;&nbsp;
+          </li>
+          <li>
+            <a href="contactme.html">contact</a>
+            &nbsp;&nbsp;
+          </li>
+        </ul>
+        <div class="dashed"></div>
+        <h1>mmWave Presence Sensor</h1>
+      </header>
+
+      <p><img src="images/Presence/compact_01_front.jpg" alt="Compact mmWave presence sensor, front" /></p>
+
+      <h2>Overview</h2>
+
+      <p>Motion sensors are great at telling you someone walked into a room, and terrible at telling you they are still there. Sit still at a desk or fall asleep on the couch and a PIR sensor decides the room is empty and the lights go out. A 24 GHz mmWave radar fixes that: it picks up the tiny movements of someone breathing, so it can tell the difference between an empty room and a person sitting perfectly still.</p>
+
+      <p>This build pairs Seeed's <a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">24 GHz mmWave for XIAO</a> with the same <a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/" target="_blank" rel="noopener noreferrer">XIAO ESP32-C6</a> I use in my air quality monitors. The two boards stack directly on top of each other with pin headers and run ESPHome, so the sensor shows up in Home Assistant as a presence entity that reads Detected or Clear. I built two of them, one for my office and one that ended up as a gift. I also designed a tool-free, screwless 3D printed case for the stack in two sizes. The case went through five printed iterations before it was right.</p>
+
+      <p>The original goal was a battery-powered sensor. That part did not survive contact with the datasheet, and it is a big part of this write-up.</p>
+
+      <ul class="actions">
+        <li><a class="button" href="https://github.com/OriginalGoomba/esphome-mmwave-presence-case" target="_blank" rel="noopener noreferrer">Files on GitHub</a></li>
+        <li><a class="button" href="viewer.html?model=models/Presence/mmwave-presence-compact.3mf">View the compact case in 3D</a></li>
+        <li><a class="button" href="viewer.html?model=models/Presence/mmwave-presence-battery.3mf">View the battery case in 3D</a></li>
+      </ul>
+
+      <h2>Components</h2>
+
+      <h3>Seeed Studio 24 GHz mmWave for XIAO</h3>
+      <p><img src="images/Presence/stack_03_separated.jpg" alt="XIAO ESP32-C6 separated from the 24 GHz radar board, showing the headers" /></p>
+      <p>The radar board is a XIAO-sized carrier for a Hi-Link HLK-LD2410B, a 24 GHz FMCW radar that reports moving targets, still targets, distance to each, and a signal strength (energy) for each range gate. It talks to the XIAO over UART and also brings its presence output out to a pin. Range is about 6 m by default, in 0.75 m steps, and you can tune the sensitivity of every step individually.</p>
+
+      <p>The one thing that caught me out early: almost every LD2410 guide says the module talks at 256000 baud. Seeed ships this board preconfigured to <b>9600</b>. At 256000 nothing comes back at all; at 9600 the frames arrive straight away. If you are porting someone else's LD2410 config to this board, that is the first thing to change.</p>
+
+      <p><a class="button" href="https://wiki.seeedstudio.com/mmwave_for_xiao_to_ha_bt/" target="_blank" rel="noopener noreferrer">Check it out on seeed</a></p>
+
+      <h3>Seeed Studio XIAO ESP32-C6</h3>
+      <p>The same XIAO ESP32-C6 as my <a href="aqm-v3.html">Gen 3 air quality monitor</a>. The C6 has Wi-Fi 6, Bluetooth LE, and an 802.15.4 radio for Zigbee and Thread, plus a built-in LiPo charger and battery pads on the back. The charger and the Zigbee radio are what made a battery version look so promising on paper.</p>
+
+      <h3>Headers</h3>
+      <p><img src="images/Presence/stack_01_side.jpg" alt="Side view of the stacked boards" /></p>
+      <p>The boards stack with two 1&times;7 rows: male headers soldered to the radar board and low-profile <b>6.6 mm</b> female sockets on the underside of the XIAO. The full stack measures 16.6 mm from the top of the USB-C port to the tips of the radar-side header pins. That number matters later, because the standard 8.5 mm sockets you find in most CAD libraries would make the stack almost 2 mm taller and the case would not close.</p>
+
+      <h2>Programming</h2>
+
+      <p>The firmware is ESPHome again. The <code>ld2410</code> component handles the radar, and the config exposes the occupancy sensor as the primary entity, with moving and still targets, their distances and energies, Wi-Fi signal, uptime, and every radar setting as Home Assistant controls: presence timeout, maximum distance, and per-gate sensitivity.</p>
+
+      <p>A few things I tuned after living with it for a while:</p>
+      <ul>
+        <li><b>Quieter history.</b> Out of the box the radar reports distance and energy many times a second, which filled up the Home Assistant logbook and history. Every numeric sensor now goes through a 5 second throttle, the moving and still targets have a 5 second off delay, and Wi-Fi signal and uptime only report every 5 minutes. The presence entity itself still updates instantly.</li>
+        <li><b>Lower power on USB.</b> The CPU runs at 80 MHz instead of 160, Wi-Fi uses light power save, logging is turned down to INFO, and the radar's own Bluetooth is switched off. None of that touches the radar's own draw, though (see below).</li>
+        <li><b>One shared file.</b> Both boards include the same shared package, so a change to the radar setup goes to both devices at once.</li>
+      </ul>
+
+      <p>The second board went to a friend, so its firmware is the "ready-made device" version. It ships with no Wi-Fi details, keys, or passwords. On first power-up it offers three ways to get on Wi-Fi: Home Assistant's <i>Improv via BLE</i> discovery, an open setup hotspot, or <a href="https://web.esphome.io" target="_blank" rel="noopener noreferrer">web.esphome.io</a> over USB. Once it is on the network, Home Assistant discovers it and adds it in one click. Plugging it in and unplugging it five times in a row wipes the Wi-Fi so it can be set up again. That is the config below; my own copies are identical apart from the Wi-Fi and encryption settings.</p>
+
+      <details>
+      <summary>Show the ESPHome configuration</summary>
+      <pre><code># Gift build: Seeed XIAO ESP32C6 + Seeed 24GHz mmWave for XIAO (HLK-LD2410B, UART at 9600).
+# Ships with no Wi-Fi, no keys and no passwords. The new owner sets up Wi-Fi with any of:
+#   - Home Assistant (Improv via BLE) or the ESPHome/HA phone app, over Bluetooth
+#   - the open &quot;mmWave Presence Setup&quot; hotspot + captive portal (phone browser)
+#   - web.esphome.io over USB (Improv serial)
+# Then Home Assistant finds it on the network and offers to add it.
+esphome:
+  name: mmwave-presence
+  friendly_name: mmWave Presence
+  name_add_mac_suffix: true   # unique name on any network: mmwave-presence-xxxxxx
+  project:
+    name: diy.xiao-mmwave-presence
+    version: &quot;1.0&quot;
+
+api:        # no key: Home Assistant can add it without one
+
+ota:
+  - platform: esphome   # no password, so the new owner&#x27;s ESPHome can take it over
+
+improv_serial:
+
+esp32_improv:
+  authorizer: none      # the board has no spare button
+
+factory_reset:
+  resets_required: 5    # plug in/out 5 times quickly to wipe Wi-Fi and start setup again
+
+esp32:
+  board: seeed_xiao_esp32c6
+  cpu_frequency: 80MHZ  # plenty for UART parsing + Wi-Fi; lower than the 160 MHz default
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO  # per-update DEBUG lines off; raise to DEBUG when troubleshooting
+
+wifi:
+  power_save_mode: LIGHT
+  ap:
+    ssid: mmWave Presence Setup   # open hotspot, only up while no Wi-Fi is saved or reachable
+
+captive_portal:
+
+uart:
+  id: mmwave_uart
+  rx_pin: GPIO2   # D2 &lt;- radar TX
+  tx_pin: GPIO21  # D3 -&gt; radar RX
+  baud_rate: 9600  # Seeed presets this module to 9600 (verified: frames arrive at 9600, nothing at 256000)
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  id: radar
+  uart_id: mmwave_uart
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: None  # primary entity: binary_sensor.&lt;device name&gt;
+      device_class: occupancy
+    has_moving_target:
+      name: Moving Target
+      device_class: motion
+      filters: [delayed_off: 5s]
+    has_still_target:
+      name: Still Target
+      device_class: occupancy
+      filters: [delayed_off: 5s]
+  - platform: status
+    name: Status
+
+sensor:
+  - platform: ld2410
+    moving_distance:
+      name: Moving Distance
+      filters: [throttle_with_priority: 5s]
+    still_distance:
+      name: Still Distance
+      filters: [throttle_with_priority: 5s]
+    moving_energy:
+      name: Moving Energy
+      filters: [throttle_with_priority: 5s]
+    still_energy:
+      name: Still Energy
+      filters: [throttle_with_priority: 5s]
+    detection_distance:
+      name: Detection Distance
+      filters: [throttle_with_priority: 5s]
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 300s
+  - platform: uptime
+    name: Uptime
+    update_interval: 300s
+
+text_sensor:
+  - platform: ld2410
+    version:
+      name: Radar Firmware
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+    mac_address:
+      name: MAC Address
+
+number:
+  - platform: ld2410
+    timeout:
+      name: Presence Timeout
+    max_move_distance_gate:
+      name: Max Move Distance Gate
+    max_still_distance_gate:
+      name: Max Still Distance Gate
+    # Per-gate sensitivity (each gate = 0.75 m at default resolution). Lower = more sensitive.
+    g0: {move_threshold: {name: G0 Move Threshold, disabled_by_default: true}, still_threshold: {name: G0 Still Threshold, disabled_by_default: true}}
+    g1: {move_threshold: {name: G1 Move Threshold, disabled_by_default: true}, still_threshold: {name: G1 Still Threshold, disabled_by_default: true}}
+    g2: {move_threshold: {name: G2 Move Threshold, disabled_by_default: true}, still_threshold: {name: G2 Still Threshold, disabled_by_default: true}}
+    g3: {move_threshold: {name: G3 Move Threshold, disabled_by_default: true}, still_threshold: {name: G3 Still Threshold, disabled_by_default: true}}
+    g4: {move_threshold: {name: G4 Move Threshold, disabled_by_default: true}, still_threshold: {name: G4 Still Threshold, disabled_by_default: true}}
+    g5: {move_threshold: {name: G5 Move Threshold, disabled_by_default: true}, still_threshold: {name: G5 Still Threshold, disabled_by_default: true}}
+    g6: {move_threshold: {name: G6 Move Threshold, disabled_by_default: true}, still_threshold: {name: G6 Still Threshold, disabled_by_default: true}}
+    g7: {move_threshold: {name: G7 Move Threshold, disabled_by_default: true}, still_threshold: {name: G7 Still Threshold, disabled_by_default: true}}
+    g8: {move_threshold: {name: G8 Move Threshold, disabled_by_default: true}, still_threshold: {name: G8 Still Threshold, disabled_by_default: true}}
+
+select:
+  - platform: ld2410
+    distance_resolution:
+      name: Distance Resolution
+
+switch:
+  - platform: ld2410
+    bluetooth:
+      name: Radar Bluetooth
+
+button:
+  - platform: ld2410
+    restart:
+      name: Radar Restart
+    query_params:
+      name: Radar Query Params
+  - platform: restart
+    name: Restart
+  - platform: factory_reset
+    name: Factory Reset   # wipes Wi-Fi; device goes back to setup mode
+    entity_category: config
+</code></pre>
+      </details>
+
+      <h3>Challenges</h3>
+      <ul>
+        <li><b>The room that never emptied.</b> In my first vacancy test the sensor sat on my desk next to the PC, and it reported someone present for the entire 47 minutes I was out of the room. The history showed a constant moving target 0.6&ndash;0.8 m from the radar, most likely the PC's fans and the vibration they put into the desk. Moving it to the workbench, about 1.7 m from my chair, fixed it completely with no settings changed. Lesson: keep these at least 1&ndash;2 m away from computers, fans, and anything else that moves.</li>
+        <li><b>It can see through walls.</b> During the retest there was an 11 second detection while the room was empty. It turned out to be me in the hallway, about 2.4 m away, making the guest bed next door. 24 GHz goes straight through drywall and open doorways. If that matters for an automation, lower the maximum distance gates.</li>
+        <li><b>Brownouts and silent rollbacks.</b> Board 1 would not take an over-the-air update. It flashed, rebooted, browned out a few seconds later, and ESPHome rolled it back to the old firmware, twice. The cause was a weak USB supply on the workbench plug that could not handle the reboot with Wi-Fi and the radar both starting up. A better charger fixed it on the first try.</li>
+      </ul>
+
+      <h2>The Battery Problem</h2>
+
+      <p>The plan was a battery-powered sensor: the ESP32-C6 asleep almost all the time, the radar waking it when someone walks in, and a Zigbee message to Home Assistant instead of Wi-Fi. The C6 is genuinely good at this. It sleeps at around 7 &micro;A as a chip, or roughly 15 &micro;A for the whole XIAO board, and it can run as a Zigbee sleepy end device that wakes, reports, and goes straight back to sleep.</p>
+
+      <p>The problem is the radar. Seeed's documentation puts the 24 GHz module at an average of <b>79 mA, all the time</b>. It has no low-power mode, and it has to stay on to notice anyone, so it cannot be put to sleep and woken up like the ESP32. That is about five thousand times what the sleeping ESP32 draws, so nothing the firmware does on the ESP32 side matters. These are my estimates from the datasheets, not measurements:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Average current</th>
+              <th>1000 mAh LiPo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>As built: ESPHome over Wi-Fi, radar always on</td>
+              <td>~109 mA</td>
+              <td>~8 hours</td>
+            </tr>
+            <tr>
+              <td>Radar always on, ESP32 in deep sleep or a Zigbee sleepy device</td>
+              <td>~79 mA</td>
+              <td>~11 hours</td>
+            </tr>
+            <tr>
+              <td>PIR wakes the system, radar on only while the room is occupied</td>
+              <td>~20 mA</td>
+              <td>~2 days</td>
+            </tr>
+            <tr>
+              <td>PIR wake, radar switched on 5 s a minute to confirm</td>
+              <td>~1.7 mA</td>
+              <td>~3 weeks</td>
+            </tr>
+            <tr>
+              <td>Low-power LD2410S radar, ESP32-C6 as a Zigbee sleepy device</td>
+              <td>~0.19 mA</td>
+              <td>~5 months (2&ndash;9)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Same lesson as the <a href="aqm-v1.html">first air quality monitor</a>, just a different sensor: when the sensor itself never sleeps, a big battery buys hours, not months. The two PIR options only help if you accept that the radar is off most of the time, which gives up the whole point of mmWave: catching someone who is sitting still. So for now both sensors run off USB-C, and I spent the effort on making them efficient and quiet on USB instead. The battery case still exists, and the bay holds a 102050 cell, but treat it as a backup or an experiment, not a battery sensor.</p>
+
+      <h3>Future Battery Options in the XIAO Form Factor</h3>
+
+      <p>The real fix is a different radar, not better firmware. These are the options I am looking at for a battery version that still fits the same XIAO stack and case footprint:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Why it might work</th>
+              <th>Catch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://wiki.openelab.io/hilink/hlk-ld2410s-microamp-low-power-radar-sensing" target="_blank" rel="noopener noreferrer">Hi-Link HLK-LD2410S</a> on a XIAO-sized carrier</td>
+              <td>Hi-Link's low-power sibling of the same radar: about 45&ndash;450 &micro;A depending on how often it scans, still-presence detection, and a presence pin that can wake the ESP32. The module is 20 &times; 20 mm, about the size of the XIAO, and ESPHome has an <a href="https://esphome.io/components/sensor/ld2410s/" target="_blank" rel="noopener noreferrer"><code>ld2410s</code> component</a>.</td>
+              <td>There is no ready-made XIAO carrier, so it needs a small custom PCB or hand wiring. How fast it reacts at its lowest-power settings still needs testing.</td>
+            </tr>
+            <tr>
+              <td>XIAO ESP32-C6 as a Zigbee sleepy end device (ESP-IDF + Espressif's Zigbee SDK)</td>
+              <td>Same board, no Wi-Fi. It sleeps between events, reports occupancy and battery level over Zigbee, and joins ZHA like any store-bought sensor. Paired with the LD2410S, this is the ~5 month row above.</td>
+              <td>It means leaving ESPHome for custom ESP-IDF firmware. Over-the-air updates also go through Zigbee rather than ESPHome's simple flow.</td>
+            </tr>
+            <tr>
+              <td>Micro-power PIR plus a load switch for the radar</td>
+              <td>A Panasonic EKMB-class PIR idles around 1 &micro;A and could wake the ESP32, which then powers up the existing radar to confirm presence.</td>
+              <td>It brings back the PIR's blind spot for people sitting still, needs extra parts outside the stack, and the estimates only reach weeks, not months.</td>
+            </tr>
+            <tr>
+              <td>Seeed's XIAO MG24 or XIAO nRF54L15 in place of the C6</td>
+              <td>Same footprint, built around chips designed for sleepy Thread/Matter and Zigbee devices, with the same battery pads.</td>
+              <td>I haven't tested either, and ESPHome support is limited. It only pays off once the radar is low-power too.</td>
+            </tr>
+            <tr>
+              <td><i>Not suitable:</i> Seeed's 60 GHz MR60BHA2 and MR60FDA2 XIAO kits</td>
+              <td>Great features (breathing, heart rate, fall detection) and ESPHome out of the box.</td>
+              <td>Seeed lists about 0.5 W in standby, even worse than the current board on a battery.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Case Design</h2>
+
+      <div class="photos">
+        <img src="images/Presence/compact_03_exploded.jpg" alt="Compact case exploded view" />
+        <img src="images/Presence/battery_03_exploded.jpg" alt="Battery case exploded view" />
+      </div>
+
+      <p>I wanted this one to look like something you would buy rather than a hobby box: a rectangular slab with soft vertical corners, inspired by SONOFF's minimal smart-home sensors. The front is a single flat face, and only a hairline outline marks the radar window. The radar looks out through 0.8 mm of plastic, and nothing else sits in front of the antenna. The back is flat for double-sided foam tape, and USB-C comes out one end. Everything is modelled in OpenSCAD and checked against Seeed's real STEP models of both boards and KiCad's header models, so the fit is measured, not guessed. There are two sizes: a 28.3 &times; 36 &times; 22.1 mm compact case and an 86 mm battery case with a bay for a 102050 LiPo.</p>
+
+      <h3>Iterations</h3>
+      <ol>
+        <li><b>Two concepts.</b> A crisp "slab" with tight corners and a softer "floating taper" with an inset back. I picked the slab. The internals were still based on my guesses at the stack height.</li>
+        <li><b>Real dimensions and the first print.</b> With the measured 16.6 mm stack and Seeed's STEP files, the case shrank, but the first print showed three problems. A 0.4 mm adhesive recess on the back made overhangs that would not print cleanly. An internal lip made the lid a fight to fit. And nothing actually held the boards, so the USB port just floated. That version added four snap fingers to hold the stack and a V-bead lid that slid sideways to make a pull tab.</li>
+        <li><b>Printable cradle.</b> The snap fingers were 1.2 &times; 1.3 mm columns about 16 mm tall, flexing across their layer lines, which is the weakest way to load an FDM part, and they were packed side by side with tiny gaps. I replaced the whole cradle with 1.6 mm plates tied into the side walls and floor, crush ribs for a press fit, and a full-width bulkhead behind the boards to take the push of a USB cable. Nothing stands on its own anymore, and the case prints with no supports at all.</li>
+        <li><b>Fit fixes.</b> The stack sat about 0.8&ndash;1 mm too high, so a cable would not seat in the USB-C port; the radar shelves dropped 0.9 mm. The sliding lid also left a visible gap, so it became full length, with a small fingernail notch inside the end wall for removal.</li>
+        <li><b>Tighter lid.</b> The lid was 0.6&ndash;0.8 mm loose and came off with a wave of the hand. I fixed it with a lid-only reprint so the printed shells could be reused: the edge clearance went from 0.2 to 0.05 mm, and the bead grew to fill the groove completely. After that I made the compact version by cutting the case off right behind the boards.</li>
+      </ol>
+
+      <div class="photos">
+        <img src="images/Presence/battery_04_open_with_stack.jpg" alt="Battery case open with the board stack installed" />
+        <img src="images/Presence/compact_05_empty_cradle.jpg" alt="Empty compact case showing the cradle plates and crush ribs" />
+      </div>
+
+      <p>Print it in PLA or PETG, shell face down and lid face down, with no supports. Avoid carbon-fibre or other conductive filaments, since they block the radar. The STLs, 3MFs, OpenSCAD source, and ESPHome config are all on GitHub.</p>
+
+      <div class="photos">
+        <img src="images/Presence/compact_02_back_usb.jpg" alt="Back of the compact case with the USB-C port and lid" />
+        <img src="images/Presence/compact_06_print_plate.jpg" alt="Compact case laid out for printing" />
+      </div>
+
+      <ul class="actions">
+        <li><a class="button" href="viewer.html?model=models/Presence/mmwave-presence-compact.3mf">View the compact case in 3D</a></li>
+        <li><a class="button" href="viewer.html?model=models/Presence/mmwave-presence-battery.3mf">View the battery case in 3D</a></li>
+        <li><a class="button" href="https://github.com/OriginalGoomba/esphome-mmwave-presence-case" target="_blank" rel="noopener noreferrer">Files on GitHub</a></li>
+      </ul>
+
+      <h2>Bill of Materials</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Quantity</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">Seeed Studio 24 GHz mmWave for XIAO</a></td>
+              <td>HLK-LD2410B presence radar on a XIAO-sized carrier</td>
+              <td>1</td>
+              <td>$4.49</td>
+            </tr>
+            <tr>
+              <td><a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C6-p-5884.html" target="_blank" rel="noopener noreferrer">Seeed Studio XIAO ESP32-C6</a></td>
+              <td>Microcontroller</td>
+              <td>1</td>
+              <td>$5.00</td>
+            </tr>
+            <tr>
+              <td><a href="https://www.seeedstudio.com/XIAO-Series-7-Pin-Male-Header-5-pcs-p-5460.html" target="_blank" rel="noopener noreferrer">1&times;7 2.54 mm male header</a></td>
+              <td>Soldered to the radar board</td>
+              <td>2</td>
+              <td>~$0.50</td>
+            </tr>
+            <tr>
+              <td>1&times;7 2.54 mm female socket, 6.6 mm tall</td>
+              <td>Soldered to the XIAO underside</td>
+              <td>2</td>
+              <td>~$0.50</td>
+            </tr>
+            <tr>
+              <td>PLA or PETG</td>
+              <td>3D printed case, under 10 g for the compact version</td>
+              <td>1</td>
+              <td>~$0.30</td>
+            </tr>
+            <tr>
+              <td>102050 LiPo with protection circuit <i>(battery case only, optional)</i></td>
+              <td>3.7 V, about 1000 mAh, soldered to the XIAO's BAT pads</td>
+              <td>1</td>
+              <td>~$6.00</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3"></td>
+              <th>~$10.79 (without battery)</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <footer>
+        <div class="dashed"></div>
+        <ul class="horizontal-list">
+          <li>
+            <a href="index.html">home</a>
+            &nbsp;&nbsp;
+          </li>
+          <li>
+            <a href="contactme.html">contact</a>
+            &nbsp;&nbsp;
+          </li>
+        </ul>
+      </footer>
+
+      <button aria-label="Toggle dark mode" aria-pressed="false" class="theme-toggle">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <div class="credits">
+        &copy;&nbsp;2026
+        &nbsp;
+        &bull;
+        &nbsp;
+        Theme&nbsp; <a href="https://github.com/abhinavs/moonwalk" target="_blank" rel="noopener noreferrer">Moonwalk</a>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

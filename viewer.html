@@ -48,7 +48,7 @@
         <h1>3D Model Viewer</h1>
       </header>
 
-      <p>Interactive views of the Air Quality Monitor case models. Drag to rotate, scroll to zoom.</p>
+      <p>Interactive views of my 3D printed case models. Drag to rotate, scroll to zoom.</p>
 
       <div class="photos">
         <div>
@@ -66,13 +66,20 @@
             <li><a href="viewer.html?model=models/AQM3/AQM3-ESP32-Retainer.3mf" class="button model-btn" data-model="models/AQM3/AQM3-ESP32-Retainer.3mf">ESP32 Retainer</a></li>
           </ul>
         </div>
+        <div>
+          <h3 style="margin-top: 0;">mmWave Presence Sensor</h3>
+          <ul class="actions">
+            <li><a href="viewer.html?model=models/Presence/mmwave-presence-compact.3mf" class="button model-btn" data-model="models/Presence/mmwave-presence-compact.3mf">Compact</a></li>
+            <li><a href="viewer.html?model=models/Presence/mmwave-presence-battery.3mf" class="button model-btn" data-model="models/Presence/mmwave-presence-battery.3mf">Battery</a></li>
+          </ul>
+        </div>
       </div>
 
       <div id="viewer" class="viewer-box"></div>
       <p id="viewer-status" style="text-align: center;">Loading&hellip;</p>
       <noscript><p style="text-align: center;">JavaScript is required for the interactive viewer.</p></noscript>
 
-      <p><a class="button" href="aqm.html">Back to the AQM comparison</a></p>
+      <ul class="actions"><li><a class="button" href="aqm.html">Back to the AQM comparison</a></li><li><a class="button" href="presence-sensor.html">Back to the presence sensor</a></li></ul>
 
       <footer>
         <div class="dashed"></div>

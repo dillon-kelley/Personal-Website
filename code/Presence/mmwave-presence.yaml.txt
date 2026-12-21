@@ -1,0 +1,145 @@
+# Gift build: Seeed XIAO ESP32C6 + Seeed 24GHz mmWave for XIAO (HLK-LD2410B, UART at 9600).
+# Ships with no Wi-Fi, no keys and no passwords. The new owner sets up Wi-Fi with any of:
+#   - Home Assistant (Improv via BLE) or the ESPHome/HA phone app, over Bluetooth
+#   - the open "mmWave Presence Setup" hotspot + captive portal (phone browser)
+#   - web.esphome.io over USB (Improv serial)
+# Then Home Assistant finds it on the network and offers to add it.
+esphome:
+  name: mmwave-presence
+  friendly_name: mmWave Presence
+  name_add_mac_suffix: true   # unique name on any network: mmwave-presence-xxxxxx
+  project:
+    name: diy.xiao-mmwave-presence
+    version: "1.0"
+
+api:        # no key: Home Assistant can add it without one
+
+ota:
+  - platform: esphome   # no password, so the new owner's ESPHome can take it over
+
+improv_serial:
+
+esp32_improv:
+  authorizer: none      # the board has no spare button
+
+factory_reset:
+  resets_required: 5    # plug in/out 5 times quickly to wipe Wi-Fi and start setup again
+
+esp32:
+  board: seeed_xiao_esp32c6
+  cpu_frequency: 80MHZ  # plenty for UART parsing + Wi-Fi; lower than the 160 MHz default
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO  # per-update DEBUG lines off; raise to DEBUG when troubleshooting
+
+wifi:
+  power_save_mode: LIGHT
+  ap:
+    ssid: mmWave Presence Setup   # open hotspot, only up while no Wi-Fi is saved or reachable
+
+captive_portal:
+
+uart:
+  id: mmwave_uart
+  rx_pin: GPIO2   # D2 <- radar TX
+  tx_pin: GPIO21  # D3 -> radar RX
+  baud_rate: 9600  # Seeed presets this module to 9600 (verified: frames arrive at 9600, nothing at 256000)
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  id: radar
+  uart_id: mmwave_uart
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: None  # primary entity: binary_sensor.<device name>
+      device_class: occupancy
+    has_moving_target:
+      name: Moving Target
+      device_class: motion
+      filters: [delayed_off: 5s]
+    has_still_target:
+      name: Still Target
+      device_class: occupancy
+      filters: [delayed_off: 5s]
+  - platform: status
+    name: Status
+
+sensor:
+  - platform: ld2410
+    moving_distance:
+      name: Moving Distance
+      filters: [throttle_with_priority: 5s]
+    still_distance:
+      name: Still Distance
+      filters: [throttle_with_priority: 5s]
+    moving_energy:
+      name: Moving Energy
+      filters: [throttle_with_priority: 5s]
+    still_energy:
+      name: Still Energy
+      filters: [throttle_with_priority: 5s]
+    detection_distance:
+      name: Detection Distance
+      filters: [throttle_with_priority: 5s]
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 300s
+  - platform: uptime
+    name: Uptime
+    update_interval: 300s
+
+text_sensor:
+  - platform: ld2410
+    version:
+      name: Radar Firmware
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+    mac_address:
+      name: MAC Address
+
+number:
+  - platform: ld2410
+    timeout:
+      name: Presence Timeout
+    max_move_distance_gate:
+      name: Max Move Distance Gate
+    max_still_distance_gate:
+      name: Max Still Distance Gate
+    # Per-gate sensitivity (each gate = 0.75 m at default resolution). Lower = more sensitive.
+    g0: {move_threshold: {name: G0 Move Threshold, disabled_by_default: true}, still_threshold: {name: G0 Still Threshold, disabled_by_default: true}}
+    g1: {move_threshold: {name: G1 Move Threshold, disabled_by_default: true}, still_threshold: {name: G1 Still Threshold, disabled_by_default: true}}
+    g2: {move_threshold: {name: G2 Move Threshold, disabled_by_default: true}, still_threshold: {name: G2 Still Threshold, disabled_by_default: true}}
+    g3: {move_threshold: {name: G3 Move Threshold, disabled_by_default: true}, still_threshold: {name: G3 Still Threshold, disabled_by_default: true}}
+    g4: {move_threshold: {name: G4 Move Threshold, disabled_by_default: true}, still_threshold: {name: G4 Still Threshold, disabled_by_default: true}}
+    g5: {move_threshold: {name: G5 Move Threshold, disabled_by_default: true}, still_threshold: {name: G5 Still Threshold, disabled_by_default: true}}
+    g6: {move_threshold: {name: G6 Move Threshold, disabled_by_default: true}, still_threshold: {name: G6 Still Threshold, disabled_by_default: true}}
+    g7: {move_threshold: {name: G7 Move Threshold, disabled_by_default: true}, still_threshold: {name: G7 Still Threshold, disabled_by_default: true}}
+    g8: {move_threshold: {name: G8 Move Threshold, disabled_by_default: true}, still_threshold: {name: G8 Still Threshold, disabled_by_default: true}}
+
+select:
+  - platform: ld2410
+    distance_resolution:
+      name: Distance Resolution
+
+switch:
+  - platform: ld2410
+    bluetooth:
+      name: Radar Bluetooth
+
+button:
+  - platform: ld2410
+    restart:
+      name: Radar Restart
+    query_params:
+      name: Radar Query Params
+  - platform: restart
+    name: Restart
+  - platform: factory_reset
+    name: Factory Reset   # wipes Wi-Fi; device goes back to setup mode
+    entity_category: config
