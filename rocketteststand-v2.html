@@ -107,7 +107,15 @@
           </tbody>
         </table>
       </div>
-      <p>The last two need the pressure sensor, so they only show for the homemade motor. That motor is made up, and so is the casing temperature curve. They are there to test the math, not to predict a real motor. Once I have real burns, I plan to compare them with OpenRocket.</p>
+      <p>The last two need the pressure sensor, so they only show for the homemade motor. That motor is made up, and so is the casing temperature curve. They are there to test the math, not to predict a real motor. Once this stand has real burns, I plan to compare them with OpenRocket too.</p>
+
+      <h2>Why I redesigned it</h2>
+      <p>I measured thrust, chamber pressure and casing temperature with an earlier Pi Pico setup, and compared the results with OpenRocket. This version is a new design. My first draft of it had problems I did not want to build around:</p>
+      <ul>
+        <li>The Pico fired the igniter, so a code fault could have fired the motor. Now a separate wired controller does it.</li>
+        <li>Each run stayed in memory for about 8 seconds before it was saved, so a burst could still have lost it. Now it is sent and saved during the burn.</li>
+        <li>One small battery ran the Pico and the igniter, so firing could have reset the recorder. Now each has its own.</li>
+      </ul>
 
       <h2>The design</h2>
       <p>The igniter and the recorder are separate. A handheld controller with its own battery fires the motor, and the recorder only listens on a pair of trigger wires. If those wires break, a rise in thrust starts the recording instead.</p>
