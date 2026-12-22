@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rocket Test Stand V2</title>
-  <meta name="description" content="The Rocket Test Stand V2 rebuild, in progress: live telemetry, a 20 kg load cell, and a blast shield." />
+  <meta name="description" content="The Rocket Test Stand V2 rebuild, in progress, with a simulator you can run in the browser." />
 
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
+  <script type="module" src="assets/js/rmts/app.js"></script>
 </head>
 <body>
   <main class="page-content" aria-label="Content">
@@ -46,11 +47,68 @@
 
       <p>This is the rebuild, and it is still in progress. The first stand worked until it was destroyed, and because all of the data lived on an SD card, the data went with it. Version 2 is designed so that cannot happen again.</p>
 
-      <p>The biggest change is telemetry. A microcontroller reads the load cell and streams the data to a computer in real time, so if a motor fails catastrophically, everything up to that moment is already saved. The load cell is a 20 kg unit, up from 10 kg in Version 1. That is more headroom than I expect to need.</p>
+      <p>The hardware is not finished, so I built a simulator to work out the design first. It runs the recording logic I plan to put on the microcontroller, with a pretend motor, load cell, igniter and Wi-Fi link.</p>
 
-      <p>The launch circuit gets a key switch and a much longer cable. The electronics move below the test stand, behind a blast shield. The motor mounting plate and machined bushings survived the first stand and carry over.</p>
+      <h2>Try the simulator</h2>
+      <p>Turn the key, then hold the button. Try a burst to see how much data survives.</p>
+      <noscript><p>The simulator needs JavaScript.</p></noscript>
+      <div id="rmts-app" class="rmts" hidden>
+        <div class="rmts-setup">
+          <label>Motor <select id="rmts-motor"></select></label>
+          <label>What goes wrong
+            <select id="rmts-problem">
+              <option value="none">Nothing</option>
+              <option value="burst">The motor bursts</option>
+              <option value="wifi">Wi-Fi drops for 2 seconds</option>
+              <option value="trigger">The trigger wire is broken</option>
+            </select>
+          </label>
+          <button type="button" id="rmts-load">Load a new motor</button>
+        </div>
+        <div class="rmts-fire">
+          <label><input type="checkbox" id="rmts-key" /> Safety key</label>
+          <button type="button" id="rmts-fire" disabled>Hold to fire</button>
+        </div>
+        <p id="rmts-status" role="status"></p>
+        <canvas id="rmts-chart" role="img" aria-label="Chart of thrust over time. The results are listed below."></canvas>
+        <p class="rmts-key"><span>Thrust (N)</span> <span>Pressure, homemade motor only (scaled to fit)</span></p>
+        <dl id="rmts-results"></dl>
+        <p id="rmts-lost"></p>
+        <button type="button" id="rmts-save" disabled>Save the data (CSV)</button>
+      </div>
 
-      <p><em>Work in progress &mdash; photos and test data will be added as the build comes together.</em></p>
+      <h2>Does it match real motors?</h2>
+      <p>The simulator plays back measured Estes thrust curves from <a href="https://www.thrustcurve.org/">ThrustCurve.org</a>, adds the noise I saw on my own load cell, and then has to work the numbers back out. I compared its results with the curves Estes prints in its <a href="https://estesrockets.com/cdn/shop/files/Estes-Rockets-Catalog-2024.pdf">2024 catalog</a>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Motor</th><th>Impulse, simulator</th><th>Impulse, Estes chart</th><th>Peak, simulator</th><th>Peak, Estes chart</th></tr></thead>
+          <tbody>
+            <tr><td>A8</td><td>2.3 N&middot;s</td><td>2.8 N&middot;s</td><td>9.7 N</td><td>11.8 N</td></tr>
+            <tr><td>B6</td><td>4.3 N&middot;s</td><td>4.7 N&middot;s</td><td>12.1 N</td><td>11.9 N</td></tr>
+            <tr><td>C6</td><td>8.8 N&middot;s</td><td>8.8 N&middot;s</td><td>14.0 N</td><td>14.6 N</td></tr>
+            <tr><td>D12</td><td>16.9 N&middot;s</td><td>18.4 N&middot;s</td><td>29.6 N</td><td>30.0 N</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The A8 is the furthest off, at 18%. The simulator recovers the curve it was given to within 1%, so that gap is between the two published A8 curves.</p>
+
+      <h2>The design</h2>
+      <p>The igniter and the recorder are separate. A handheld controller with its own battery fires the motor, and the recorder only listens on a pair of trigger wires. If those wires break, a rise in thrust starts the recording instead.</p>
+      <p>During the burn, the recorder sends its readings to a phone or computer over Wi-Fi and also writes them to an SD card. In the simulator, a burst costs up to about 50 milliseconds of data on the phone and up to 200 on the card. A real Wi-Fi link will be slower, and that still needs testing.</p>
+      <p>The load cell is a 20 kg unit, up from 10 kg in Version 1. A pressure sensor comes later, for homemade motors that are built with a port for it. The electronics sit behind a blast shield.</p>
+      <a href="images/RocketV2/wiring.svg"><img src="images/RocketV2/wiring.svg" width="1600" height="1320" loading="lazy" alt="Wiring diagram. A handheld controller with a key switch and a fire button connects to the igniter through 50 feet of cable. A separate recorder reads the load cell, the pressure sensor and the trigger wires." /></a>
+      <p>Select the diagram to see it full size. It is a draft and has not been built yet.</p>
+
+      <h2>Safety</h2>
+      <p>The controller follows the launch system rules in the <a href="https://www.nar.org/safety-information/model-rocket-safety-code/">NAR</a> and <a href="https://www.tripoli.org/safety">Tripoli</a> safety codes: a removable key in series with a button that springs back to off. Pulling the key also shorts the igniter wires together. The cable is 50 feet long, and after a misfire the key comes out and nobody approaches for 60 seconds.</p>
+
+      <h2>What is next</h2>
+      <ul>
+        <li>Port the recording logic to the microcontroller</li>
+        <li>Build the controller and test it without a motor</li>
+        <li>Calibrate the load cell with known weights</li>
+        <li>Fire commercial Estes motors and compare them with the curves above</li>
+      </ul>
 
       <p>See <a href="rocketteststand-v1.html">Rocket Test Stand V1</a> for the original design.</p>
 
