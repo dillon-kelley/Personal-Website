@@ -29,6 +29,7 @@ export const PROJECTS = [
       { id: 'clip', name: 'XIAO clip', case: true, text: 'Clamps the XIAO into its slot.', move: [0, 0, 50] },
       { id: 'top', name: 'Top', case: true, text: 'Vented on all four sides.', move: [0, 0, 74] },
       { id: 'body', name: 'Body', case: true, text: 'A full-height wall separates the SEN55 from the other boards.', move: [0, 0, 0] },
+      { id: 'inserts', name: 'Heat-set inserts', case: true, text: 'Brass threads melted into the corners to hold the top.', move: [0, 0, 14] },
       { id: 'bottom', name: 'Bottom', case: true, text: 'Vented on all four sides.', move: [0, 0, -24] },
     ],
   },
@@ -42,6 +43,8 @@ export const PROJECTS = [
       { id: 'retainer', name: 'ESP32 retainer', case: true, text: 'Clamps the XIAO to the floor of the case.', move: [0, 26, 0] },
       { id: 'body', name: 'Body', case: true, text: 'The SEN66 snaps in behind the front openings.', move: [0, 0, 0] },
       { id: 'lid', name: 'Back cover', case: true, text: 'Has a cutout for the USB-C port.', move: [0, 92, 0] },
+      { id: 'inserts', name: 'Heat-set inserts', case: true, text: 'Brass M3 threads melted into the four corner posts.', move: [0, 14, 0] },
+      { id: 'screws', nodes: { screws_back: [0, 108, 0], screws_retainer: [0, 26, 0] }, name: 'M3 screws', case: true, text: 'Four hold the back cover and two hold the retainer.' },
     ],
   },
   ...[
