@@ -5,7 +5,12 @@ export function results(r, by, done) {
   if (r.noThrust) return [['Result', done ? 'No thrust. Treat as a misfire.' : 'No thrust yet']];
   const rows = [['Total impulse', `${r.impulse.toFixed(2)} N·s`], ['Motor class', done ? r.letter : '–'], ['Peak thrust', `${r.peak.toFixed(1)} N`], ['Average thrust', `${r.average.toFixed(1)} N`], ['Burn time', `${r.burn.toFixed(2)} s`],
     ['Ignition delay', by === 'trigger wires' ? `${r.ignitionDelay.toFixed(2)} s` : 'Unknown']];
-  if (r.peakPsi !== null) rows.push(['Peak pressure', `${r.peakPsi.toFixed(0)} psi`]);
+  const add = (name, v, digits, unit) => { if (v !== null) rows.push([name, `${v.toFixed(digits)}${unit}`]); };
+  if (done) { // these assume all of the propellant burned
+    add('Specific impulse', r.isp, 1, ' s'); add('Exhaust velocity', r.exhaust, 0, ' m/s'); add('Propellant flow', r.flow, 1, ' g/s');
+    add('c* (characteristic velocity)', r.cstar, 0, ' m/s'); add('Thrust coefficient', r.cf, 2, '');
+  }
+  add('Peak pressure', r.peakPsi, 0, ' psi'); add('Average pressure', r.averagePsi, 0, ' psi'); add('Peak casing temperature', r.peakC, 0, ' °C');
   rows.push(['Sample rate', `${r.rate.toFixed(0)} per second`], ['Biggest gap', `${r.maxGapMs.toFixed(1)} ms`]);
   return rows;
 }

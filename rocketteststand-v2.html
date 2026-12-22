@@ -92,12 +92,66 @@
       </div>
       <p>The A8 is the furthest off, at 18%. The simulator recovers the curve it was given to within 1%, so that gap is between the two published A8 curves.</p>
 
+      <h2>What it measures</h2>
+      <p>The sensors record thrust, chamber pressure and casing temperature. Everything else is worked out from those, the propellant mass and the nozzle throat size.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>How it is found</th><th>What it tells me</th></tr></thead>
+          <tbody>
+            <tr><td>Total impulse</td><td>Area under the thrust curve</td><td>The motor&rsquo;s letter class</td></tr>
+            <tr><td>Specific impulse</td><td>Impulse &divide; propellant weight</td><td>How much push each gram of propellant gives</td></tr>
+            <tr><td>Exhaust velocity</td><td>Impulse &divide; propellant mass</td><td>The same thing, as a speed</td></tr>
+            <tr><td>Propellant flow</td><td>Propellant mass &divide; burn time</td><td>How fast it burns, on average</td></tr>
+            <tr><td>c*, characteristic velocity</td><td>Throat area &times; area under the pressure curve &divide; propellant mass</td><td>How well the propellant burns, apart from the nozzle</td></tr>
+            <tr><td>Thrust coefficient</td><td>Impulse &divide; (throat area &times; area under the pressure curve)</td><td>How well the nozzle turns pressure into thrust</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The last two need the pressure sensor, so they only show for the homemade motor. That motor is made up, and so is the casing temperature curve. They are there to test the math, not to predict a real motor. Once I have real burns, I plan to compare them with OpenRocket.</p>
+
       <h2>The design</h2>
       <p>The igniter and the recorder are separate. A handheld controller with its own battery fires the motor, and the recorder only listens on a pair of trigger wires. If those wires break, a rise in thrust starts the recording instead.</p>
       <p>During the burn, the recorder sends its readings to a phone or computer over Wi-Fi and also writes them to an SD card. In the simulator, a burst costs up to about 50 milliseconds of data on the phone and up to 200 on the card. A real Wi-Fi link will be slower, and that still needs testing.</p>
-      <p>The load cell is a 20 kg unit, up from 10 kg in Version 1. A pressure sensor comes later, for homemade motors that are built with a port for it. The electronics sit behind a blast shield.</p>
-      <a href="images/RocketV2/wiring.svg"><img src="images/RocketV2/wiring.svg" width="1600" height="1320" loading="lazy" alt="Wiring diagram. A handheld controller with a key switch and a fire button connects to the igniter through 50 feet of cable. A separate recorder reads the load cell, the pressure sensor and the trigger wires." /></a>
+      <p>The load cell is a 20 kg unit, up from 10 kg in Version 1. A thermocouple on the casing tracks how hot it gets. A pressure sensor comes later, for homemade motors that are built with a port for it. The electronics sit behind a blast shield.</p>
+      <a href="images/RocketV2/wiring.svg"><img src="images/RocketV2/wiring.svg" width="1600" height="1320" loading="lazy" alt="Wiring diagram. A handheld controller with a key switch and a fire button connects to the igniter through 50 feet of cable. A separate recorder reads the load cell, the thermocouple, the pressure sensor and the trigger wires." /></a>
       <p>Select the diagram to see it full size. It is a draft and has not been built yet.</p>
+
+      <h2>Proposed parts list</h2>
+      <p>About $198, using an RC car battery I already have. Prices are from December 2026, before shipping. Those marked &ldquo;about&rdquo; are estimates. The frame, case and blast shield are not included.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>What it does</th><th>Qty</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="4" scope="colgroup">Recorder, about $80</th></tr>
+            <tr><td><a href="https://www.adafruit.com/product/5526">Raspberry Pi Pico W</a></td><td>Runs the recorder and the Wi-Fi page</td><td>1</td><td>$6.00</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/5703">PiCowbell Adalogger</a></td><td>SD card slot and clock</td><td>1</td><td>$7.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/4538">NAU7802</a></td><td>Load cell converter, 320 readings per second</td><td>1</td><td>$5.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/4543">20 kg load cell</a></td><td>Thrust</td><td>1</td><td>$3.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/5165">MCP9601</a></td><td>Thermocouple converter</td><td>1</td><td>$14.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/270">K type thermocouple</a></td><td>Casing temperature</td><td>1</td><td>$9.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/4654">5 V boost converter</a></td><td>Powers the Pico from the battery</td><td>1</td><td>$3.95</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/328">3.7 V LiPo battery</a></td><td>2500 mAh</td><td>1</td><td>$14.95</td></tr>
+            <tr><td>TP4057 charger</td><td>USB-C charging</td><td>1</td><td>about $2</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/4210">STEMMA QT cables</a></td><td>Connect the sensor boards</td><td>3</td><td>$2.85</td></tr>
+            <tr><td>microSD card</td><td>Backup copy of every run</td><td>1</td><td>about $5</td></tr>
+            <tr><td>Trigger input</td><td>PC817 opto-isolator, 1N4148 diode, 470 &Omega; resistor, fuse</td><td>1</td><td>about $3</td></tr>
+            <tr class="group"><th colspan="4" scope="colgroup">Igniter controller, about $71</th></tr>
+            <tr><td>Key switch, removable key</td><td>One normally open contact, one normally closed</td><td>1</td><td>about $24</td></tr>
+            <tr><td>Fire button, spring return</td><td>Two normally open contacts, rated for 10 A</td><td>1</td><td>about $6</td></tr>
+            <tr><td>RC car battery pack</td><td>Fires the igniter</td><td>1</td><td>already have</td></tr>
+            <tr><td>XT60 plug with wires</td><td>Connects the battery pack</td><td>1</td><td>about $3</td></tr>
+            <tr><td>Fuse holder and 7.5 A fuse</td><td>Protects the wiring if the igniter shorts</td><td>1</td><td>about $5</td></tr>
+            <tr><td>Two LEDs and two 470 &Omega; resistors</td><td>Armed and continuity lights</td><td>1</td><td>about $2</td></tr>
+            <tr><td>50 ft of two-conductor 16 AWG cable</td><td>To the igniter</td><td>1</td><td>about $15</td></tr>
+            <tr><td>50 ft of thin two-conductor cable</td><td>Trigger wires</td><td>1</td><td>about $8</td></tr>
+            <tr><td>Connectors and igniter clips</td><td></td><td>1</td><td>about $8</td></tr>
+            <tr class="group"><th colspan="4" scope="colgroup">Pressure, added later for homemade motors, about $47</th></tr>
+            <tr><td><a href="https://shop.gag.com/product/1600-psi-pressure-sensor/">1,600 psi sensor</a></td><td>Sold for testing rocket motors, 1/8 inch NPT</td><td>1</td><td>$30.00</td></tr>
+            <tr><td><a href="https://www.adafruit.com/product/1085">ADS1115</a></td><td>Pressure converter, 860 readings per second</td><td>1</td><td>$14.95</td></tr>
+            <tr><td>Resistors, capacitors and a cable</td><td>Halve the 5 V signal and filter it</td><td>1</td><td>about $2</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>Safety</h2>
       <p>The controller follows the launch system rules in the <a href="https://www.nar.org/safety-information/model-rocket-safety-code/">NAR</a> and <a href="https://www.tripoli.org/safety">Tripoli</a> safety codes: a removable key in series with a button that springs back to off. Pulling the key also shorts the igniter wires together. The cable is 50 feet long, and after a misfire the key comes out and nobody approaches for 60 seconds.</p>

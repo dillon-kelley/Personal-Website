@@ -38,7 +38,7 @@ function tick() {
   if (phone.length < 100 || (now - lastDraw < 200 && !done) || (done && !$('save').disabled)) return;
   lastDraw = now;
   draw($('chart'), phone, stand.cal);
-  const r = analyze(phone, stand.cal);
+  const r = analyze(phone, stand.cal, stand.motor);
   if (r) $('results').replaceChildren(...results(r, stand.rec.startedBy, done && stand.deadAt === null).map(([k, v]) => { const d = document.createElement('div'); for (const [tag, t] of [['dt', k], ['dd', v]]) d.append(Object.assign(document.createElement(tag), { textContent: t })); return d; }));
   if (!done) return;
   $('save').disabled = false;

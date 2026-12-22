@@ -4,12 +4,16 @@ const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 
 export function toUnits(samples, cal) {
   const zero = [0, 1].map((ch) => { const b = samples.filter((s) => s[1] === ch && s[0] < 0).map((s) => s[2]); return b.length ? mean(b) : 0; });
+  zero[2] = 0; // a thermocouple reads real degrees, so it is not zeroed
   const pick = (ch) => samples.filter((s) => s[1] === ch).map((s) => ({ t: s[0] / 1e6, v: (s[2] - zero[ch]) / cal[ch] }));
-  return { thrust: pick(0), pressure: pick(1) };
+  return { thrust: pick(0), pressure: pick(1), temperature: pick(2) };
 }
 
-export function analyze(samples, cal) {
-  const { thrust: f, pressure } = toUnits(samples, cal);
+const G0 = 9.80665, PSI = 6894.76, AIR_PSI = 14.7;
+
+// motor: { propellant_g, throat_mm }, typed in by the user. Leave out what is not known.
+export function analyze(samples, cal, motor = {}) {
+  const { thrust: f, pressure, temperature } = toUnits(samples, cal);
   if (f.length < 50) return null;
   let maxGap = 0;
   for (let i = 1; i < f.length; i++) maxGap = Math.max(maxGap, f[i].t - f[i - 1].t);
@@ -30,15 +34,21 @@ export function analyze(samples, cal) {
   for (let i = Math.max(1, on - 10); i <= Math.min(f.length - 1, off + 10); i++) impulse += (thrust[i].v + thrust[i - 1].v) / 2 * (thrust[i].t - thrust[i - 1].t);
   const psi = pressure.filter((s) => s.t >= f[on].t && s.t <= f[off].t).map((s) => s.v)
     .map((_, i, a) => mean(a.slice(Math.max(0, i - 4), i + 5))); // about 10 ms, so the peak is not just the noisiest sample
+  const kg = motor.propellant_g / 1000, area = Math.PI / 4 * (motor.throat_mm / 1000) ** 2;
+  const averagePsi = psi.length ? mean(psi) : null, pressureImpulse = (averagePsi + AIR_PSI) * PSI * burn; // Pa·s, absolute
   return { ...out, peak: Math.max(...thrust.map((s) => s.v)), impulse, burn, average: impulse / burn, ignitionDelay: f[on].t,
     letter: impulse > 0.625 ? (impulse <= 1.25 ? '1/2A' : 'ABCDEFGH'[Math.ceil(Math.log2(impulse / 2.5))] || '?') : 'under 1/2A',
-    peakPsi: psi.length ? Math.max(...psi) : null };
+    peakPsi: psi.length ? Math.max(...psi) : null, averagePsi,
+    isp: kg ? impulse / (kg * G0) : null, exhaust: kg ? impulse / kg : null, flow: kg ? kg * 1000 / burn : null,
+    cstar: kg && area && psi.length ? area * pressureImpulse / kg : null, cf: area && psi.length ? impulse / (area * pressureImpulse) : null,
+    peakC: temperature.length ? Math.max(...temperature.map((s) => s.v)) : null };
 }
 
 export function toCsv(samples, cal, name) {
-  const { thrust, pressure } = toUnits(samples, cal), i = [0, 0];
-  return `# ${name}. Time 0 is the trigger.\ntime_ms,thrust_N,pressure_psi,thrust_raw,pressure_raw\n` + samples.map(([t, ch, raw]) => {
-    const v = (ch ? pressure : thrust)[i[ch]++].v.toFixed(3), ms = (t / 1000).toFixed(3);
-    return ch ? `${ms},,${v},,${raw}` : `${ms},${v},,${raw},`;
+  const u = toUnits(samples, cal), columns = [u.thrust, u.pressure, u.temperature], i = [0, 0, 0];
+  return `# ${name}. Time 0 is the trigger.\ntime_ms,thrust_N,pressure_psi,casing_C,thrust_raw,pressure_raw,casing_raw\n` + samples.map(([t, ch, raw]) => {
+    const row = ['', '', '', '', '', ''];
+    row[ch] = columns[ch][i[ch]++].v.toFixed(3); row[ch + 3] = raw;
+    return `${(t / 1000).toFixed(3)},${row}`;
   }).join('\n') + '\n';
 }

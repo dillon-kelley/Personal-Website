@@ -483,3 +483,6 @@ details pre {
   font-weight: 600;
   color: var(--headings);
 }
+tr.group th {
+  background: var(--bg-secondary);
+}

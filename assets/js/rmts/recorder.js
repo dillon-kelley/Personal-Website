@@ -1,6 +1,6 @@
 // What the Pico will do during a test. Pure logic with no hardware calls, so it can be ported to C++ line by line.
 // It never controls the igniter: it only listens to the trigger wires.
-// Times are microseconds. Channels: 0 = load cell, 1 = pressure.
+// Times are microseconds. Channels: 0 = load cell, 1 = pressure, 2 = casing temperature.
 const PRE_US = 1e6;          // kept from before the trigger, used as the zero
 const CAPTURE_US = 12e6;     // long enough for an Estes delay and ejection charge
 const BACKUP_COUNTS = 15000; // about 1.5 N: starts a recording even if the trigger wire is broken
