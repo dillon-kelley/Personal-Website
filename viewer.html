@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3D Model Viewer</title>
-  <meta name="description" content="Interactive in-browser 3D viewer for the 3D-printable case models." />
+  <title>3D Models</title>
+  <meta name="description" content="Take my projects apart in 3D: the printed cases with the boards and sensors inside." />
 
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -31,12 +31,16 @@
 </head>
 <body>
   <main class="page-content" aria-label="Content">
-    <div class="w">
+    <div class="w mv-page">
 
-      <header>
+      <header class="mv-header">
         <ul class="horizontal-list">
           <li>
             <a href="index.html">home</a>
+            &nbsp;&nbsp;
+          </li>
+          <li>
+            <a href="viewer.html">3d models</a>
             &nbsp;&nbsp;
           </li>
           <li>
@@ -45,47 +49,88 @@
           </li>
         </ul>
         <div class="dashed"></div>
-        <h1>3D Model Viewer</h1>
+        <h1>3D Models</h1>
       </header>
 
-      <p>Interactive views of my 3D printed case models. Drag to rotate, scroll to zoom.</p>
+      <p>Drag to turn, scroll to zoom, and click any part to see what it is.</p>
 
-      <div class="photos">
-        <div>
-          <h3 style="margin-top: 0;">Generation 2</h3>
-          <ul class="actions">
-            <li><a href="viewer.html?model=models/AQM2/HAQ-Case-Final-Body.3mf" class="button model-btn" data-model="models/AQM2/HAQ-Case-Final-Body.3mf">Body</a></li>
-            <li><a href="viewer.html?model=models/AQM2/HAQ-Case-Final-Bottom-Body.3mf" class="button model-btn" data-model="models/AQM2/HAQ-Case-Final-Bottom-Body.3mf">Bottom Body</a></li>
-            <li><a href="viewer.html?model=models/AQM2/HAQ-Case-Final-Top-Body.3mf" class="button model-btn" data-model="models/AQM2/HAQ-Case-Final-Top-Body.3mf">Top Body</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 style="margin-top: 0;">Generation 3</h3>
-          <ul class="actions">
-            <li><a href="viewer.html?model=models/AQM3/AQM3-Body.3mf" class="button model-btn" data-model="models/AQM3/AQM3-Body.3mf">Body</a></li>
-            <li><a href="viewer.html?model=models/AQM3/AQM3-ESP32-Retainer.3mf" class="button model-btn" data-model="models/AQM3/AQM3-ESP32-Retainer.3mf">ESP32 Retainer</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 style="margin-top: 0;">mmWave Presence Sensor</h3>
-          <ul class="actions">
-            <li><a href="viewer.html?model=models/Presence/mmwave-presence-compact.3mf" class="button model-btn" data-model="models/Presence/mmwave-presence-compact.3mf">Compact</a></li>
-            <li><a href="viewer.html?model=models/Presence/mmwave-presence-battery.3mf" class="button model-btn" data-model="models/Presence/mmwave-presence-battery.3mf">Battery</a></li>
-          </ul>
+      <div class="mv">
+        <nav class="mv-picker" aria-label="Projects">
+          <div>
+            <h2>Air quality monitors</h2>
+            <ul>
+            <li><a href="viewer.html?project=aqm1" data-project="aqm1"><img src="models/viewer/aqm1.webp" alt="" width="360" height="250" /><span>V1</span></a></li>
+            <li><a href="viewer.html?project=aqm2" data-project="aqm2"><img src="models/viewer/aqm2.webp" alt="" width="360" height="250" /><span>V2</span></a></li>
+            <li><a href="viewer.html?project=aqm3" data-project="aqm3"><img src="models/viewer/aqm3.webp" alt="" width="360" height="250" /><span>V3</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Presence sensor</h2>
+            <ul>
+            <li><a href="viewer.html?project=presence-compact" data-project="presence-compact"><img src="models/viewer/presence-compact.webp" alt="" width="360" height="250" /><span>Compact</span></a></li>
+            <li><a href="viewer.html?project=presence-battery" data-project="presence-battery"><img src="models/viewer/presence-battery.webp" alt="" width="360" height="250" /><span>Battery</span></a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="mv-body">
+          <div class="mv-main">
+            <div id="viewer" class="mv-stage" data-light="studio">
+              <p id="viewer-label" class="mv-label" aria-live="polite"></p>
+              <p id="viewer-status" class="mv-status" role="status">Loading&hellip;</p>
+            </div>
+            <div class="mv-tools">
+              <label class="mv-apart">Take apart <input id="apart" type="range" min="0" max="100" value="60" /></label>
+              <div role="group" aria-label="Case">
+                <span>Case</span>
+                <button type="button" data-case="solid" aria-pressed="true">Solid</button>
+                <button type="button" data-case="clear" aria-pressed="false">Clear</button>
+                <button type="button" data-case="off" aria-pressed="false">Off</button>
+              </div>
+              <div role="group" aria-label="Lighting">
+                <span>Light</span>
+                <button type="button" data-light-mode="studio" aria-pressed="true">Studio</button>
+                <button type="button" data-light-mode="sun" aria-pressed="false">Sun</button>
+                <button type="button" data-light-mode="night" aria-pressed="false">Night</button>
+              </div>
+              <div role="group" aria-label="View">
+                <button type="button" id="spin" aria-pressed="false">Spin</button>
+                <button type="button" id="reset">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="mv-panel" aria-labelledby="model-title">
+            <h2 id="model-title">&nbsp;</h2>
+            <h3>Electronics</h3>
+            <ul id="parts-electronics" class="mv-parts"></ul>
+            <h3>Case</h3>
+            <ul id="parts-case" class="mv-parts"></ul>
+            <ul id="model-links" class="mv-links"></ul>
+            <div id="model-files">
+              <h3>Print files (3MF)</h3>
+              <ul id="model-files-list" class="mv-links"></ul>
+            </div>
+          </aside>
         </div>
       </div>
+      <noscript><p>The 3D viewer needs JavaScript. The print files are linked from each project page.</p></noscript>
 
-      <div id="viewer" class="viewer-box"></div>
-      <p id="viewer-status" style="text-align: center;">Loading&hellip;</p>
-      <noscript><p style="text-align: center;">JavaScript is required for the interactive viewer.</p></noscript>
-
-      <ul class="actions"><li><a class="button" href="aqm.html">Back to the AQM comparison</a></li><li><a class="button" href="presence-sensor.html">Back to the presence sensor</a></li></ul>
+      <p class="mv-credit">
+        The XIAO ESP32C6 and mmWave board models are by Seeed Studio (<a href="https://www.printables.com/model/1338408-3d-model-for-seeed-studio-xiao-esp32c6" target="_blank" rel="noopener noreferrer">XIAO</a>, <a href="https://www.printables.com/model/1355635-3d-model-for-24ghz-mmwave-human-static-presence-se" target="_blank" rel="noopener noreferrer">mmWave</a>), used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> and converted for the web with adjusted materials.
+        The Adafruit board models are from <a href="https://github.com/adafruit/Adafruit_CAD_Parts" target="_blank" rel="noopener noreferrer">Adafruit CAD Parts</a> (MIT).
+        The SEN55 and SEN66 are simplified drawings. <a href="models/viewer/LICENSES.txt">License details</a>
+      </p>
 
       <footer>
         <div class="dashed"></div>
         <ul class="horizontal-list">
           <li>
             <a href="index.html">home</a>
+            &nbsp;&nbsp;
+          </li>
+          <li>
+            <a href="viewer.html">3d models</a>
             &nbsp;&nbsp;
           </li>
           <li>
@@ -124,28 +169,5 @@
   </main>
 
   <script type="module" src="assets/js/modelviewer.js"></script>
-  <script>
-    // Swap models in place when a model button is clicked, so the page
-    // does not reload and the scroll position is preserved. The plain
-    // hrefs above still work for browsers without JavaScript.
-    (function () {
-      document.addEventListener('click', function (e) {
-        var btn = e.target.closest ? e.target.closest('.model-btn') : null;
-        if (!btn) return;
-        e.preventDefault();
-        var path = btn.getAttribute('data-model') || btn.getAttribute('href').split('?')[1];
-        if (!path) return;
-        var model = decodeURIComponent(path.replace(/^model=/, ''));
-        if (window.AQMViewer) {
-          window.AQMViewer.load(model);
-        } else {
-          window.location.href = btn.getAttribute('href');
-        }
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', 'viewer.html?model=' + encodeURIComponent(model));
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
