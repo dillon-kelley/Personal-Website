@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
-  <link rel="stylesheet" href="assets/css/extra.css" />
+  <link rel="stylesheet" href="assets/css/extra.css?v=2" />
   <script src="assets/js/theme.js"></script>
   <script type="module" src="assets/js/rmts/app.js"></script>
 </head>
@@ -70,7 +70,7 @@
           <button type="button" id="rmts-fire" disabled>Hold to fire</button>
         </div>
         <p id="rmts-status" role="status"></p>
-        <canvas id="rmts-chart" role="img" aria-label="Chart of thrust over time. The results are listed below."></canvas>
+        <canvas id="rmts-chart" style="display: block; width: 100%; height: 240px" role="img" aria-label="Chart of thrust over time. The results are listed below."></canvas>
         <p class="rmts-key"><span>Thrust (N)</span> <span>Pressure, homemade motor only (scaled to fit)</span></p>
         <dl id="rmts-results"></dl>
         <p id="rmts-lost"></p>
