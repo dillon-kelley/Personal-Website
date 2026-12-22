@@ -38,7 +38,7 @@ export const PROJECTS = [
   {
     id: 'aqm3', group: 'Air quality monitors', short: 'V3', title: 'Air Quality Monitor V3', page: 'aqm-v3.html',
     repo: 'https://github.com/dillon-kelley/Air-Quality-Monitor-3---SEN66', view: [-1.25, 0.95, 0.6],
-    files: { Body: 'models/AQM3/AQM3-Body.3mf', 'ESP32 retainer': 'models/AQM3/AQM3-ESP32-Retainer.3mf' },
+    files: { Body: 'models/AQM3/AQM3-Body.3mf', 'ESP32 retainer': 'models/AQM3/AQM3-ESP32-Retainer.3mf', 'Back cover': 'models/AQM3/AQM3-Back-Cover.3mf' },
     parts: [
       { id: 'sen66', name: 'SEN66', text: 'Measures particulate matter, CO2, VOC and NOx indices, temperature and humidity in one module.', move: [0, 66, 0] },
       { id: 'xiao', name: 'XIAO ESP32-C6', text: XIAO, move: [0, 58, 0] },
@@ -71,7 +71,7 @@ export const PROJECTS = [
 export function fromLegacyPath(path) {
   for (const p of PROJECTS) {
     const label = Object.keys(p.files || {}).find((k) => p.files[k] === path);
-    if (label) return { project: p, part: { Top: 'top', Bottom: 'bottom', 'ESP32 retainer': 'retainer' }[label] };
+    if (label) return { project: p, part: { Top: 'top', Bottom: 'bottom', 'ESP32 retainer': 'retainer', 'Back cover': 'lid' }[label] };
   }
   return null;
 }
