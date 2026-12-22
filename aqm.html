@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
@@ -43,8 +43,8 @@
       <p>All three generations, side by side. Each iteration removed parts, added capability, and moved more of the complexity into software &mdash; which is exactly the direction a project like this should move.</p>
 
       <div class="photos">
-        <img src="images/AQM2/AQM123sidebyside.jpg" alt="All three air quality monitors side by side" />
-        <img src="images/AQM2/aqm123topdown.jpg" alt="Top down view of all three air quality monitors" />
+        <img src="images/AQM2/AQM123sidebyside.jpg" alt="All three air quality monitors side by side" width="1600" height="1200" fetchpriority="high" decoding="async" />
+        <img src="images/AQM2/aqm123topdown.jpg" alt="Top down view of all three air quality monitors" width="1600" height="1200" loading="lazy" decoding="async" />
       </div>
 
       <h2>The Generations</h2>
@@ -262,7 +262,7 @@
         </table>
       </div>
 
-      <p>Temperature agrees to within 0.002 &deg;F on average across 257 hours of data &mdash; the two sensors are effectively measuring the same house. CO2 tracks beautifully with a correlation of 0.89, with the SCD41 reading a consistent 22 ppm lower than the SEN66. The VOC indices move together with a correlation of 0.92. Humidity carries a small offset of about 3.5 %RH but tracks the same ups and downs. For two different sensor families in two different rooms, that is a very strong endorsement of both.</p>
+      <p>Temperature agrees to within 0.002 &deg;F on average across 257 hours of data &mdash; the two sensors are effectively measuring the same house. CO2 tracks closely, with a correlation of 0.89, with the SCD41 reading a consistent 22 ppm lower than the SEN66. The VOC indices move together with a correlation of 0.92. Humidity carries a small offset of about 3.5 %RH but tracks the same ups and downs. For two different sensor families in two different rooms, that is strong agreement.</p>
 
       <p>It is also worth checking these numbers against what the manufacturers actually promise. The <a href="https://sensirion.com/resource/datasheet/sen5x" target="_blank" rel="noopener noreferrer">SEN5x</a> and <a href="https://sensirion.com/resource/datasheet/SEN6x" target="_blank" rel="noopener noreferrer">SEN6x</a> datasheets and the SCD4x datasheet spell out the accuracy of every channel, and the observed differences between the two builds land well inside the combined tolerances:</p>
       <div class="table-wrap">
@@ -326,7 +326,7 @@
       <h3>PM10 &mdash; 5 minute, Oct 10&ndash;11</h3>
       <div class="chart-box"><canvas id="chart-pm10"></canvas></div>
 
-      <p>The particulate charts above are the most telling of the bunch. They show every size bin the sensors report, all three generations in the same 25 hour window. Generation 1's PMSA003I &mdash; dead after years of service &mdash; sits pinned at roughly 208 &micro;g/m&sup3; on PM2.5 and PM10, high and mostly constant, exactly what a failed laser-scattering sensor looks like. Meanwhile the SEN55 and the SEN66 report clean indoor air in the same window, usually under a few &micro;g/m&sup3;. Note that Generation 1 never had a PM4 channel (the PMSA003I only measured three bins), so that chart shows just the two newer generations. It is a perfect illustration of why the newer builds moved to the SEN family in the first place, and it is the chart that officially retires Generation 1's particulate data.</p>
+      <p>The particulate charts above are the most telling of the bunch. They show every size bin the sensors report, all three generations in the same 25 hour window. Generation 1's PMSA003I &mdash; dead after years of service &mdash; sits pinned at roughly 208 &micro;g/m&sup3; on PM2.5 and PM10, high and mostly constant, exactly what a failed laser-scattering sensor looks like. Meanwhile the SEN55 and the SEN66 report clean indoor air in the same window, usually under a few &micro;g/m&sup3;. Note that Generation 1 never had a PM4 channel (the PMSA003I only measured three bins), so that chart shows just the two newer generations. It shows why the newer builds moved to the SEN family in the first place, and it is the chart that officially retires Generation 1's particulate data.</p>
 
       <footer>
         <div class="dashed"></div>
@@ -360,7 +360,7 @@
       </button>
 
       <div class="credits">
-        &copy;&nbsp;2025
+        &copy;&nbsp;2026
         &nbsp;
         &bull;
         &nbsp;

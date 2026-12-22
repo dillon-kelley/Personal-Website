@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rocket Test Stand V1</title>
-  <meta name="description" content="A DIY model rocket motor test stand built around a 10 kg load cell and HX711 amplifier, with redundant live telemetry." />
+  <meta name="description" content="A DIY model rocket motor test stand built around a 10 kg load cell and HX711 amplifier modified to sample at 80 Hz." />
 
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
@@ -41,25 +41,25 @@
       </header>
 
       <div class="photos">
-        <img src="images/arduinoprojectpictures/IMG_4463.jpg" alt="Rocket test stand" />
-        <img src="images/arduinoprojectpictures/Rocket Stand V1 in action.png" alt="Rocket test stand V1 in action" />
+        <img src="images/arduinoprojectpictures/IMG_4463.jpg" alt="Rocket test stand" width="1500" height="1499" fetchpriority="high" decoding="async" />
+        <img src="images/arduinoprojectpictures/rocket-stand-v1-in-action.jpg" alt="Rocket test stand V1 in action" width="1079" height="1079" loading="lazy" decoding="async" />
       </div>
 
-      <p>This rocket test stand is built for conducting thrust tests on homemade rocket motors. This design is currently still a work in progress due to the fact that the picture in the project showcase was the last one taken before the stand was destroyed, along with the data. While the test stand worked perfectly, albeit lacking aesthetics, all of the data from the half dozen motors tests was lost after the SD card logging the data turned into fragments strewn across the lawn. After lessons learned from the first motor test stand, I have purchased all the required parts for a version two design. The latest design features logging thrust data from a 10-kilogram strain gauge, where the data is read by a microcontroller. Most of the changes between the original design pictured and the new design centeres around a bigger load cell to capture higher peak thrusts in rocket motors as well as a redundant real time telemetry system streaming straight to a computer so that even if the motor catastrophically fails, all data collected up until failure is still logged. Other changes include adding a key for a more secure launch circuit as well as a much longer cable. I also will move all the electronics below the test stand with a blast shield over it so that no electronics will hopefully be harmed this time around.</p>
+      <p>This stand measured the thrust of homemade rocket motors, using a load cell and an amplifier modified to sample fast enough to capture a short burn. It worked for about half a dozen motor tests. Then it was destroyed, and the SD card holding all of the data ended up in fragments across the lawn. The photo of it in action is the last one taken. That loss set the main requirement for <a href="rocketteststand-v2.html">Version 2</a>: get the data off the stand while the motor is still burning.</p>
 
       <h2>Load Cell &amp; Amplifier</h2>
-      <p><img src="images/arduinoprojectpictures/loadcellhx711.jpg" alt="Load cell and HX711 amplifier" /></p>
+      <p><img src="images/arduinoprojectpictures/loadcellhx711.jpg" alt="Load cell and HX711 amplifier" width="739" height="739" loading="lazy" decoding="async" /></p>
 
-      <p>The load cell in a Wheatstone bridge configuration is used to measure force applied whatever it is attached to. Load cells come in all shapes and sizes, with different accuracies and weight ratings. For most hobby purposes, the higher the weight rating, the less accurate it will be, especially when trying to measure small forces. So, it is important to purchase the right load cell for the project. In my case, a 10-kilogram load cell was used, as most commercial rocket engines don't exceed 20 newtons, or 2 kilograms of thrust.</p>
+      <p>A load cell measures force using strain gauges wired as a Wheatstone bridge. They come in many sizes, accuracies, and weight ratings. In general, the higher the rating, the less accurate the cell is at small forces, so it pays to match it to the job. I used a 10 kg load cell, since most hobby rocket motors do not exceed 20 newtons, or about 2 kg of thrust.</p>
 
-      <p>The leads of the load cell are connected to an HX711 load cell amplifier to actually get measurable data from the load cell, which would otherwise just be small voltages due to changes in resistances. Most purchasable load cells come with the HX711 amplifier as it is a perfect pairing for hobby microcontrollers and reading data. Before I started the project, I was able to research how others had utilized this load cell amplifier configuration. I found that while in its stock configuration it was slow, it could be modified to increase the data throughput of the load cell. Most HX711 amplifiers ship with a stock refresh rate of 10Hz, or 10 times a second. This is a problem when trying to gather meaningful data out of a rocket motor as burn times can happen in as little as 1 second. In an effort to get meaningful data such as the thrust curve, and to calculate other metrics such as specifc impulse, the board was modified by resoldering a new jumper on the HX711 in order to allow operation at 80Hz.</p>
+      <p>The load cell's output is only a small voltage, so it feeds an HX711 amplifier, which most hobby load cells ship with. While researching how others had used the pair, I found that the HX711 usually ships set to 10 samples per second. A rocket motor can burn out in about one second, so 10 Hz is far too slow to capture a thrust curve or calculate specific impulse. I resoldered a jumper on the board to run it at 80 Hz.</p>
 
       <p><a class="button" href="https://www.sparkfun.com/products/13879" target="_blank" rel="noopener noreferrer">Check it out on sparkfun</a></p>
 
       <h2>Stand</h2>
-      <p><img src="images/arduinoprojectpictures/IMG_4463.jpg" alt="Rocket test stand structure" /></p>
+      <p><img src="images/arduinoprojectpictures/IMG_4463.jpg" alt="Rocket test stand structure" width="1500" height="1499" loading="lazy" decoding="async" /></p>
 
-      <p>The first iteration of the stand was constructed out of a scrap piece of plywood and some machined aluminum bushings to for load cell mounting. The bushings were turned from aluminum bar stock to 5 millimeters in length. The actual top of the load cell plate was made from a flat piece of PVC sheet stock with holes drilled to accommodate the motor mounting bracket. This bracket consists of two machined ends that fit over the rocket casing. The whole assembly is sandwiched together using four sets of threaded rod and nuts to securely fasten the rocket motor in the vertical axis for accurate and repeatable thrust measurements. In the version two design parts from this version will be salvaged and reused as this part of the test stand was robust enough for any potential failure of the test platform. As stated previously however, the base plate that hold the load cell and motor fixture will be raised up to accommodate the electronics housing so that they remain safer in any sort of mishap from the test stand.</p>
+      <p>The first stand was built on a scrap piece of plywood, with 5 mm bushings turned from aluminum bar stock to mount the load cell. The plate on top of the load cell is PVC sheet, drilled for the motor mounting bracket. The bracket has two machined ends that fit over the rocket casing, clamped together with four threaded rods and nuts. This holds the motor vertical, so the measurements are accurate and repeatable. The bracket was robust enough to reuse in Version 2.</p>
 
       <p>See <a href="rocketteststand-v2.html">Rocket Test Stand V2</a> for the rebuild.</p>
 
@@ -95,7 +95,7 @@
       </button>
 
       <div class="credits">
-        &copy;&nbsp;2025
+        &copy;&nbsp;2026
         &nbsp;
         &bull;
         &nbsp;

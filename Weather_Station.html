@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
@@ -41,26 +41,26 @@
       </header>
 
       <div class="photos">
-        <img src="images/Weather_Station_2021/65309883880__305B9177-13EE-4771-8403-37240E65850E.jpg" alt="Weather station" />
-        <img src="images/Weather_Station_2021/IMG_6876.jpg" alt="Weather station components" />
+        <img src="images/Weather_Station_2021/65309883880__305B9177-13EE-4771-8403-37240E65850E.jpg" alt="Weather station" width="1499" height="1500" fetchpriority="high" decoding="async" />
+        <img src="images/Weather_Station_2021/IMG_6876.jpg" alt="Weather station components" width="1500" height="1500" loading="lazy" decoding="async" />
       </div>
 
-      <p>This weather station uses two ESP-32 microcontrollers to wirelessly communicte using the ESP-NOW communication protocol. Weather data from a DHT-11 humidity sensor and BMP180 temperature and pressure sensor collect data inside a radiation shield that I 3D modeled. This data is taken at a preprogrammed intervals from these sensors to the ESP-32 to be sent to the reciever inside for display on a small screen meant for a desk. The design also implements a rain sensor and tipping bucket rain gauge as a seperate module that I had lying around as spare parts from an old weather station. In the future, it would be nice to add more functionality with an anemometer to collect windspeed data. Another idea I would like to implement in the future is data logging on an MQTT server using a raspberry pi server that talks to all my electronics projects. This would be useful to track the climate over time at the residence, while comparing it to measurements from the local municipality. All the materials are purchased, but since the semester has started, finding free time to work on hobbies will be hard to come by.</p>
-      <p><em>Abandoned &mdash; the parts are all purchased, but this project never got the time it needed and has been sitting on the shelf.</em></p>
+      <p>This weather station uses two ESP32 microcontrollers that talk to each other over ESP-NOW. The outdoor unit reads a DHT11 humidity sensor and a BMP180 temperature and pressure sensor inside a radiation shield I designed. It sends the readings at set intervals to the indoor unit, which shows them on a small desk display. A separate module handles rain, using a rain sensor and a tipping bucket gauge salvaged from an old weather station. I had also planned to add an anemometer for wind speed, and to log everything to a Raspberry Pi over MQTT so I could compare it with local weather data.</p>
+      <p><em>Abandoned &mdash; I have all the parts, but this one never got the time it needed.</em></p>
 
       <h2>Radiation Shield Assembly</h2>
-      <p><img src="images/Weather_Station_2021/IMG_6610.HEIC.jpg" alt="Radiation shield assembly" /></p>
+      <p><img src="images/Weather_Station_2021/IMG_6610.HEIC.jpg" alt="Radiation shield assembly" width="1500" height="1500" loading="lazy" decoding="async" /></p>
 
-      <p>Both iterations of the radiation shield were modeled using Creo Parametric 6.0. I originally designed a square box with louvers surrounding each side and a basic slanted roof. Although this design was simple to design and featured integrated circuit board mounting and an inlay for a solar panel, the design was not very element proof. After two days of weather testing, it was clear the design let too much rain inside the housing which could damage the more sensitive components of the weather station. After the failure of this design, I researched commercial weather station radiation shields and came across the "stevenson" radiation shield, which is a round cylindical structure with louvers wrapping all around. I also took note that they were all white as to not absorb excess solar radiation that could throw off measurements.</p>
+      <p>I modeled both versions of the radiation shield in Creo Parametric 6.0. The first was a square box with louvers on each side, a slanted roof, built-in circuit board mounts, and an inlay for a solar panel. Two days of testing outdoors showed that it let in enough rain to damage the electronics. I then looked at how commercial stations solve this and found the Stevenson-style shield: a round body with louvers all the way around. They are also always white, so they do not absorb sunlight and skew the readings.</p>
 
-      <p><img src="images/Weather_Station_2021/squareIMG_6881.jpg" alt="3D printed radiation shield" /></p>
+      <p><img src="images/Weather_Station_2021/squareIMG_6881.jpg" alt="3D printed radiation shield" width="1500" height="1500" loading="lazy" decoding="async" /></p>
 
-      <p>I tried to find a 3D printable design online, but every design posted had its own set of problems that seemed to make them unattractive to print. Most of these preexisting models used large metal shafts or required intricate post print assembly. So, I just made my own fully 3D printable radiation shield, except for a few M3 and M4 nuts and bolts. It is designed to accomodate a 25 millimeter wide circuit board, with integrated cable passthrough inside the support shaft.</p>
+      <p>The printable designs I found online all needed large metal shafts or a lot of assembly after printing, so I made my own. Apart from a few M3 and M4 nuts and bolts, it is fully 3D printed. It fits a 25 mm wide circuit board, with a cable passthrough inside the support shaft.</p>
 
-      <h2>Tipping Rain Guage</h2>
-      <p><img src="images/Weather_Station_2021/IMG_7027.jpg" alt="Tipping bucket rain gauge" /></p>
+      <h2>Tipping Bucket Rain Gauge</h2>
+      <p><img src="images/Weather_Station_2021/IMG_7027.jpg" alt="Tipping bucket rain gauge" width="1500" height="1500" loading="lazy" decoding="async" /></p>
 
-      <p>This is an off the shelf tipping bucket rain gauge that is about 20 years old. For this project, I have modified it for ease of data collection using an ESP-32 microcontroller. The original reed switch on the bottom right of the image has been replaced with a linear hall effect sensor in order to reduce electronic noise when capturing the physical tipping of the rain gauge bucket. The main issue regarding the original reed switch centered around the tiny moving contacts that would touch, completing the circuit, when a close enough magnetic field interacted with it. Since the microcontroller can process data extremely fast, whenever the magnet passed by the switch would bounce on and off in fractions of a second, causing each tip of the rain gauge bucket to correspond to tens of tips read by the microcontroller. After various attempts at debouncing the system, I decided to replace the reed switch entirely with a solid-state linear hall effect sensor. This creates a concise and accurate reading each time the bucket tips, allowing for easy parsing of rainfall data. After many months of testing in the rain, the gauge is a little dirty but has continued to work flawlessly.</p>
+      <p>This is an off-the-shelf tipping bucket gauge that is about 20 years old, modified to work with an ESP32. A magnet passes a reed switch each time the bucket tips. The switch's contacts bounce, and the ESP32 is fast enough to see every bounce, so one tip registered as tens of tips. After several attempts at debouncing it, I replaced the reed switch with a solid-state linear hall effect sensor. Now each tip gives one clean reading. After many months in the rain, the gauge is a little dirty but still works.</p>
 
       <footer>
         <div class="dashed"></div>
@@ -94,7 +94,7 @@
       </button>
 
       <div class="credits">
-        &copy;&nbsp;2025
+        &copy;&nbsp;2026
         &nbsp;
         &bull;
         &nbsp;

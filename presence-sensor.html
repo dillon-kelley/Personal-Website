@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
@@ -40,13 +40,13 @@
         <h1>mmWave Presence Sensor</h1>
       </header>
 
-      <p><img src="images/Presence/photo_front.jpg" alt="The printed compact mmWave presence sensor" /></p>
+      <p><img src="images/Presence/photo_front.jpg" alt="The printed compact mmWave presence sensor" width="1600" height="1212" fetchpriority="high" decoding="async" /></p>
 
       <h2>Overview</h2>
 
       <p>Motion sensors are great at telling you someone walked into a room, and terrible at telling you they are still there. Sit still at a desk or fall asleep on the couch and a PIR sensor decides the room is empty and the lights go out. A 24 GHz mmWave radar fixes that: it picks up the tiny movements of someone breathing, so it can tell the difference between an empty room and a person sitting perfectly still.</p>
 
-      <p>This build pairs Seeed's <a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">24 GHz mmWave for XIAO</a> with the same <a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/" target="_blank" rel="noopener noreferrer">XIAO ESP32-C6</a> I use in my air quality monitors. The two boards stack directly on top of each other with pin headers and runs ESPHome, so the sensor shows up in Home Assistant as a presence entity that reads Detected or Clear. I built two of them, one for my office and one that ended up as a gift. I also designed a tool-free, screwless 3D printed case for the stack in two sizes. The case went through five printed iterations before it was right.</p>
+      <p>This build pairs Seeed's <a href="https://www.seeedstudio.com/Seeed-Studio-24GHz-mmWave-for-XIAO-p-5830.html" target="_blank" rel="noopener noreferrer">24 GHz mmWave for XIAO</a> with the same <a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/" target="_blank" rel="noopener noreferrer">XIAO ESP32-C6</a> I use in my air quality monitors. The two boards stack directly on top of each other with pin headers and run ESPHome, so the sensor shows up in Home Assistant as a presence entity that reads Detected or Clear. I built two of them, one for my office and one that ended up as a gift. I also designed a tool-free, screwless 3D printed case for the stack in two sizes. The case went through five printed iterations before it was right.</p>
 
       <p>The original goal was a battery-powered sensor. That part did not survive contact with the datasheet, and it is a big part of this write-up.</p>
 
@@ -61,7 +61,7 @@
       <h2>Components</h2>
 
       <h3>Seeed Studio 24 GHz mmWave for XIAO</h3>
-      <p><img src="images/Presence/stack_03_separated.jpg" alt="XIAO ESP32-C6 separated from the 24 GHz radar board, showing the headers" /></p>
+      <p><img src="images/Presence/stack_03_separated.jpg" alt="XIAO ESP32-C6 separated from the 24 GHz radar board, showing the headers" width="1600" height="1066" loading="lazy" decoding="async" /></p>
       <p>The radar board is a XIAO-sized carrier for a Hi-Link HLK-LD2410B, a 24 GHz FMCW radar that reports moving targets, still targets, distance to each, and a signal strength (energy) for each range gate. It talks to the XIAO over UART and also brings its presence output out to a pin. Range is about 6 m by default, in 0.75 m steps, and you can tune the sensitivity of every step individually.</p>
 
       <p>The one thing that caught me out early: almost every LD2410 guide says the module talks at 256000 baud. Seeed ships this board preconfigured to <b>9600</b>. At 256000 nothing comes back at all; at 9600 the frames arrive straight away. If you are porting someone else's LD2410 config to this board, that is the first thing to change.</p>
@@ -73,8 +73,8 @@
 
       <h3>Headers</h3>
       <div class="photos">
-        <img src="images/Presence/photo_stack.jpg" alt="The assembled XIAO ESP32-C6 and radar board stack" />
-        <img src="images/Presence/stack_01_side.jpg" alt="Side view render of the stacked boards" />
+        <img src="images/Presence/photo_stack.jpg" alt="The assembled XIAO ESP32-C6 and radar board stack" width="1600" height="1200" loading="lazy" decoding="async" />
+        <img src="images/Presence/stack_01_side.jpg" alt="Side view render of the stacked boards" width="1600" height="1066" loading="lazy" decoding="async" />
       </div>
       <p>The boards stack with two 1&times;7 rows, using the headers that come in the box with both boards: male headers soldered to the radar board and the <b>6.6 mm</b> female sockets on the underside of the XIAO. The full stack measures 16.6 mm from the top of the USB-C port to the tips of the radar-side header pins. That number matters later, because the standard 8.5 mm sockets you find in most CAD libraries would make the stack almost 2 mm taller and the case would not close.</p>
 
@@ -341,15 +341,15 @@ button:
       <h2>Case Design</h2>
 
       <div class="photos">
-        <img src="images/Presence/compact_03_exploded.jpg" alt="Compact case exploded view" />
-        <img src="images/Presence/battery_03_exploded.jpg" alt="Battery case exploded view" />
+        <img src="images/Presence/compact_03_exploded.jpg" alt="Compact case exploded view" width="1600" height="1066" loading="lazy" decoding="async" />
+        <img src="images/Presence/battery_03_exploded.jpg" alt="Battery case exploded view" width="1600" height="1066" loading="lazy" decoding="async" />
       </div>
 
       <p>I wanted this one to look like something you would buy rather than a hobby box: a rectangular slab with soft vertical corners, inspired by SONOFF's minimal smart-home sensors. The front is a single flat face, and only a hairline outline marks the radar window. The radar looks out through 0.8 mm of plastic, and nothing else sits in front of the antenna. The back is flat for double-sided foam tape, and USB-C comes out one end. Everything is modelled in OpenSCAD and checked against Seeed's real STEP models of both boards and KiCad's header models, so the fit is measured, not guessed. There are two sizes: a 28.3 &times; 36 &times; 22.1 mm compact case and an 86 mm battery case with a bay for a 102050 LiPo.</p>
 
       <div class="photos">
-        <img src="images/Presence/photo_open.jpg" alt="Printed compact case open, with the board stack seated in the cradle" />
-        <img src="images/Presence/photo_back_usb.jpg" alt="Back of the printed compact case with the lid fitted and the USB-C opening" />
+        <img src="images/Presence/photo_open.jpg" alt="Printed compact case open, with the board stack seated in the cradle" width="1600" height="1212" loading="lazy" decoding="async" />
+        <img src="images/Presence/photo_back_usb.jpg" alt="Back of the printed compact case with the lid fitted and the USB-C opening" width="1600" height="1212" loading="lazy" decoding="async" />
       </div>
 
       <h3>Iterations</h3>
@@ -362,15 +362,15 @@ button:
       </ol>
 
       <div class="photos">
-        <img src="images/Presence/battery_04_open_with_stack.jpg" alt="Battery case open with the board stack installed" />
-        <img src="images/Presence/compact_05_empty_cradle.jpg" alt="Empty compact case showing the cradle plates and crush ribs" />
+        <img src="images/Presence/battery_04_open_with_stack.jpg" alt="Battery case open with the board stack installed" width="1600" height="1066" loading="lazy" decoding="async" />
+        <img src="images/Presence/compact_05_empty_cradle.jpg" alt="Empty compact case showing the cradle plates and crush ribs" width="1600" height="1066" loading="lazy" decoding="async" />
       </div>
 
       <p>Print it in PLA or PETG, shell face down and lid face down, with no supports. Avoid carbon-fibre or other conductive filaments, since they block the radar. The STLs, 3MFs, OpenSCAD source, and ESPHome config are all on GitHub.</p>
 
       <div class="photos">
-        <img src="images/Presence/compact_02_back_usb.jpg" alt="Back of the compact case with the USB-C port and lid" />
-        <img src="images/Presence/compact_06_print_plate.jpg" alt="Compact case laid out for printing" />
+        <img src="images/Presence/compact_02_back_usb.jpg" alt="Back of the compact case with the USB-C port and lid" width="1600" height="1066" loading="lazy" decoding="async" />
+        <img src="images/Presence/compact_06_print_plate.jpg" alt="Compact case laid out for printing" width="1600" height="1066" loading="lazy" decoding="async" />
       </div>
 
       <ul class="actions">

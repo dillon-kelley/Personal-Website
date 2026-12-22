@@ -1,5 +1,16 @@
 /* Extra styles for project content on top of the Moonwalk theme. */
 
+/* Reading font: Plex Sans for prose, tables, and buttons. Plex Mono is kept for code. */
+body {
+  font-family: var(--font-sans);
+  line-height: 1.65;
+}
+p code,
+li code,
+td code {
+  font-weight: 400;
+}
+
 img {
   max-width: 100%;
   height: auto;
@@ -78,6 +89,7 @@ form label {
 }
 form input,
 form textarea {
+  box-sizing: border-box;
   width: 100%;
   padding: 0.5em 0.6em;
   border: 1px solid currentColor;
@@ -123,4 +135,9 @@ details pre {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.85em;
   line-height: 1.5;
+}
+
+/* Show pages immediately instead of fading in from blank. */
+.page-content {
+  animation: none;
 }

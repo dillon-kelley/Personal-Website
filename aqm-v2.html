@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <link rel="stylesheet" href="assets/css/extra.css" />
   <script src="assets/js/theme.js"></script>
@@ -40,7 +40,7 @@
         <h1>Air Quality Monitor V2</h1>
       </header>
 
-      <p><img src="images/AQM2/AQM2front.jpg" alt="Generation 2 air quality monitor" /></p>
+      <p><img src="images/AQM2/AQM2front.jpg" alt="Generation 2 air quality monitor" width="1600" height="1200" fetchpriority="high" decoding="async" /></p>
 
       <h2>Overview</h2>
 
@@ -51,7 +51,7 @@
       <h2>Components</h2>
 
       <h3>SEN55</h3>
-      <p><img src="images/AQM2/AQM2inside.jpg" alt="Inside the Generation 2 monitor" /></p>
+      <p><img src="images/AQM2/AQM2inside.jpg" alt="Inside the Generation 2 monitor" width="1600" height="1200" loading="lazy" decoding="async" /></p>
       <p>I picked the SEN55 from Sensirion to be the heart of this build. In one package it measures particulate matter in four size bins (PM1.0, PM2.5, PM4, and PM10), a VOC index, a NOx index, temperature, and humidity, all over I2C. Per the datasheet it holds a &plusmn;10% accuracy on the particulate mass concentrations, &plusmn;0.45 &deg;C on temperature, &plusmn;4.5 %RH on humidity, and a rated lifetime of more than ten years &mdash; which is a whole lot more reassuring than the first generation's 8000 hour sensor. The integrated fan keeps room air moving across the laser optics, and the sensor runs automatic cleaning routines so the readings stay honest over the long haul.</p>
 
       <p>Mounting matters with this sensor. I spent time with the <a href="https://sensirion.com/resource/datasheet/sen5x" target="_blank" rel="noopener noreferrer">SEN5x datasheet</a> and Sensirion's <a href="https://sensirion.com/resource/user_guide/sen5x/engineering_guidelines" target="_blank" rel="noopener noreferrer">engineering guidelines</a> to work out the optimal orientation and position so that the fan inlet and outlet both have an unobstructed path to room air, and the <a href="https://sensirion.com/resource/cad/sen5x" target="_blank" rel="noopener noreferrer">official STEP file</a> made it easy to build the case around the exact envelope of the module.</p>
@@ -64,7 +64,7 @@
       <p><a class="button" href="https://sensirion.com/products/catalog/SCD41" target="_blank" rel="noopener noreferrer">Check it out on sensirion</a></p>
 
       <h3>Seeed Studio XIAO ESP32-C6</h3>
-      <p><img src="images/AQM/xiao-esp32-c6.jpg" alt="Seeed Studio XIAO ESP32-C6" /></p>
+      <p><img src="images/AQM/xiao-esp32-c6.jpg" alt="Seeed Studio XIAO ESP32-C6" width="440" height="330" loading="lazy" decoding="async" /></p>
       <p>For the brain of the operation, I went with the Seeed Studio XIAO ESP32-C6. For five dollars you get an ESP32-C6 with 2.4 GHz WiFi and a USB-C port &mdash; compare that to the eighteen dollar Feather in Generation 1 and the microcontroller became one of the cheapest parts of the whole build. There is plenty of headroom on it for a sensor loop, and it sips power compared to the old board.</p>
 
       <p>Assembly took very limited soldering. A small <a href="https://www.adafruit.com/search?q=SEN55+adapter" target="_blank" rel="noopener noreferrer">SEN55 adapter breakout</a> converts the sensor's tiny 1.0 mm JST connector to the STEMMA QT standard, and on the other end I soldered the small JST STEMMA connector to the XIAO to adapt it to the I2C bus. A couple of short STEMMA QT cables chain the SEN55, the SCD41, and the XIAO together. The whole monitor is powered from the XIAO's USB-C port.</p>
@@ -215,8 +215,8 @@ button:
       <h2>Case Design</h2>
 
       <div class="photos">
-        <img src="images/AQM2/AQM2front45.jpg" alt="Generation 2 case front" />
-        <img src="images/AQM2/AQM2back45.jpg" alt="Generation 2 case back" />
+        <img src="images/AQM2/AQM2front45.jpg" alt="Generation 2 case front" width="1600" height="1200" loading="lazy" decoding="async" />
+        <img src="images/AQM2/AQM2back45.jpg" alt="Generation 2 case back" width="1600" height="1200" loading="lazy" decoding="async" />
       </div>
 
       <p>The Generation 2 case was designed in CAD around the STEP models of both sensors. The whole package measures 150 x 60 x 30 mm &mdash; a slim little box that keeps the fan inlet and exhaust of the SEN55 open to room air while the electronics stay tucked away inside. The case is printed in three pieces: a body, a top, and a bottom, held together with heat-set inserts and M3 hardware. The vents in the case give the temperature, humidity, and CO2 sensors plenty of passive airflow so they track the room instead of the inside of a box.</p>
@@ -313,7 +313,7 @@ button:
       </button>
 
       <div class="credits">
-        &copy;&nbsp;2025
+        &copy;&nbsp;2026
         &nbsp;
         &bull;
         &nbsp;
